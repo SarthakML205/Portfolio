@@ -20,6 +20,9 @@
   --shape-line: rgba(94, 234, 212, 0.72);
   --shape-dim: rgba(243, 245, 246, 0.38);
   --well: #07090b;
+  --well-stage: #050607;
+  --well-fill: #1a1a1a;
+  --well-stroke: rgba(232, 236, 240, 0.78);
 }
 
 [data-theme="light"] {
@@ -41,6 +44,9 @@
   --shape-line: rgba(14, 107, 102, 0.7);
   --shape-dim: rgba(20, 23, 26, 0.28);
   --well: #d5dbdf;
+  --well-stage: #eef1f4;
+  --well-fill: #ffffff;
+  --well-stroke: rgba(20, 23, 26, 0.52);
 }
 
 @theme inline {

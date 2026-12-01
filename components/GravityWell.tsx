@@ -3,52 +3,79 @@
 import { useEffect, useRef } from "react"
 import { useReducedMotion } from "@/components/useReducedMotion"
 
-const RINGS = 28
-const SPOKES = 32
-const SAMPLES = 80
-const THROAT = 0.12
-const TILT = (32 * Math.PI) / 180
-const TWIST = (5 * Math.PI) / 180
+const RINGS = 29
+const SPOKES = 40
+const R_MIN = 0.122
+const POWER = 0.92
+const DEPTH = 1.5
+const TILT = (35 * Math.PI) / 180
 const COS = Math.cos(TILT)
 const SIN = Math.sin(TILT)
-const SIZE = 300
+const CAM = 5.2
+const SIZE = 356
 const ORIGIN_X = 400
-const ORIGIN_Y = 214
+const ORIGIN_Y = 248
 
 const WORDS = [
-  { text: "hello", spoke: 2 },
-  { text: "help", spoke: 8 },
-  { text: "where", spoke: 13 },
-  { text: "how", spoke: 18 },
-  { text: "please", spoke: 22 },
-  { text: "thanks", spoke: 26 },
+  { text: "hello", spoke: 22 },
+  { text: "where", spoke: 25 },
+  { text: "help", spoke: 28 },
+  { text: "how", spoke: 32 },
+  { text: "please", spoke: 35 },
+  { text: "thanks", spoke: 38 },
 ]
 
 function round(value: number) {
   return Math.round(value * 100) / 100
 }
 
-function surface(progress: number) {
-  const bowl = 0.62
-  if (progress <= bowl) {
-    const t = progress / bowl
-    const collapse = Math.pow(t, 2.1)
-    return {
-      radius: 1 - (1 - THROAT) * collapse,
-      depth: 0.72 * Math.pow(t, 1.8),
+type MeridianPoint = { radius: number; depth: number; arc: number }
+
+const MERIDIAN: MeridianPoint[] = (() => {
+  const denom = R_MIN ** -POWER - 1
+  const steps = 400
+  const points: MeridianPoint[] = []
+  let arc = 0
+  for (let i = 0; i <= steps; i++) {
+    const u = i / steps
+    const radius = 1 - (1 - R_MIN) * u ** 0.72
+    const depth = DEPTH * ((radius ** -POWER - 1) / denom)
+    if (i > 0) {
+      const prev = points[i - 1]
+      arc += Math.hypot(radius - prev.radius, depth - prev.depth)
+    }
+    points.push({ radius, depth, arc })
+  }
+  return points
+})()
+
+const TOTAL_ARC = MERIDIAN[MERIDIAN.length - 1].arc
+
+function surface(t: number) {
+  const clamped = Math.max(0, Math.min(1, t))
+  const target = clamped * TOTAL_ARC
+  for (let i = 1; i < MERIDIAN.length; i++) {
+    if (MERIDIAN[i].arc >= target) {
+      const prev = MERIDIAN[i - 1]
+      const next = MERIDIAN[i]
+      const f = (target - prev.arc) / Math.max(next.arc - prev.arc, 1e-9)
+      return {
+        radius: prev.radius + (next.radius - prev.radius) * f,
+        depth: prev.depth + (next.depth - prev.depth) * f,
+      }
     }
   }
-  const t = (progress - bowl) / (1 - bowl)
-  return { radius: THROAT, depth: 0.72 + 1.35 * t }
+  const last = MERIDIAN[MERIDIAN.length - 1]
+  return { radius: last.radius, depth: last.depth }
 }
 
 function project(radius: number, angle: number, depth: number) {
-  const x = radius * Math.cos(angle + depth * TWIST)
-  const z = radius * Math.sin(angle + depth * TWIST)
+  const x = radius * Math.cos(angle)
+  const z = radius * Math.sin(angle)
   const y = -depth
   const y1 = y * COS - z * SIN
   const z1 = y * SIN + z * COS
-  const persp = 5.4 / (5.4 - z1)
+  const persp = CAM / (CAM - z1)
   return {
     x: ORIGIN_X + x * persp * SIZE,
     y: ORIGIN_Y + -y1 * persp * SIZE,
@@ -56,83 +83,102 @@ function project(radius: number, angle: number, depth: number) {
   }
 }
 
-function ringPoints(index: number) {
-  const { radius, depth } = surface(index / (RINGS - 1))
-  return Array.from({ length: SAMPLES + 1 }, (_, step) => {
-    const point = project(radius, (Math.PI * 2 * step) / SAMPLES, depth)
-    return `${round(point.x)},${round(point.y)}`
-  }).join(" ")
-}
+type Quad = { id: string; points: string; z: number; ring: number; spoke: number }
 
-const RING_PATHS = Array.from({ length: RINGS }, (_, index) => ringPoints(index))
-
-const SPOKE_LINES = Array.from({ length: SPOKES }, (_, spoke) => {
-  const angle = (Math.PI * 2 * spoke) / SPOKES
-  return Array.from({ length: RINGS - 1 }, (_, index) => {
-    const from = surface(index / (RINGS - 1))
-    const to = surface((index + 1) / (RINGS - 1))
-    const start = project(from.radius, angle, from.depth)
-    const end = project(to.radius, angle, to.depth)
-    return {
-      x1: round(start.x),
-      y1: round(start.y),
-      x2: round(end.x),
-      y2: round(end.y),
-      back: start.z + end.z < 0,
-    }
+const { BACK_QUADS, FRONT_QUADS } = (() => {
+  const grid = Array.from({ length: RINGS }, (_, i) => {
+    const { radius, depth } = surface(i / (RINGS - 1))
+    return Array.from({ length: SPOKES }, (_, j) =>
+      project(radius, (Math.PI * 2 * j) / SPOKES, depth),
+    )
   })
-}).flat()
 
-const MOUTH = project(0, 0, surface(1).depth)
-const BOX = { x: round(MOUTH.x - 86), y: round(MOUTH.y + 6), w: 172, h: 62 }
-
-function wordPose(spoke: number, progress: number) {
-  const angle = (Math.PI * 2 * spoke) / SPOKES
-  const bowlEnd = 0.7
-  const tubeEnd = 0.9
-  if (progress <= bowlEnd) {
-    const along = (progress / bowlEnd) * 0.62
-    const { radius, depth } = surface(along)
-    const point = project(radius, angle, depth)
-    return {
-      x: point.x,
-      y: point.y,
-      size: 13 + radius * 4,
-      opacity: progress < 0.04 ? progress / 0.04 : 1,
+  const quads: Quad[] = []
+  for (let i = 0; i < RINGS - 1; i++) {
+    for (let j = 0; j < SPOKES; j++) {
+      const j2 = (j + 1) % SPOKES
+      const p00 = grid[i][j]
+      const p01 = grid[i][j2]
+      const p11 = grid[i + 1][j2]
+      const p10 = grid[i + 1][j]
+      const z = round((p00.z + p01.z + p11.z + p10.z) * 0.25)
+      quads.push({
+        id: `${i}-${j}`,
+        points: `${round(p00.x)},${round(p00.y)} ${round(p01.x)},${round(p01.y)} ${round(p11.x)},${round(p11.y)} ${round(p10.x)},${round(p10.y)}`,
+        z,
+        ring: i,
+        spoke: j,
+      })
     }
   }
-  if (progress <= tubeEnd) {
-    const local = (progress - bowlEnd) / (tubeEnd - bowlEnd)
-    const along = 0.62 + local * 0.38
-    const { depth } = surface(along)
-    const radius = THROAT * (1 - local * 0.82)
-    const point = project(radius, angle, depth)
-    return {
-      x: point.x,
-      y: point.y,
-      size: 13 - local * 2,
-      opacity: 1,
-    }
-  }
-  const local = (progress - tubeEnd) / (1 - tubeEnd)
-  const mouth = project(THROAT * 0.18, angle, surface(1).depth)
-  const into = Math.min(local, 1)
+  quads.sort((a, b) => a.z - b.z || a.ring - b.ring || a.spoke - b.spoke)
+
   return {
-    x: mouth.x + (BOX.x + BOX.w / 2 - mouth.x) * into,
-    y: mouth.y + (BOX.y + 8 - mouth.y) * into,
-    size: 12 - into * 2,
-    opacity: into < 0.15 ? 1 : Math.max(0, 1 - (into - 0.15) / 0.45),
+    BACK_QUADS: quads.filter((quad) => quad.z < 0),
+    FRONT_QUADS: quads.filter((quad) => quad.z >= 0),
+  }
+})()
+
+const SPOUT_BOTTOM = project(R_MIN, Math.PI / 2, DEPTH)
+const BOX = {
+  x: round(ORIGIN_X - 96),
+  y: round(SPOUT_BOTTOM.y + 88),
+  w: 192,
+  h: 72,
+}
+
+type Pose = { x: number; y: number; size: number; opacity: number }
+
+function bowlPose(spoke: number, cycle: number): Pose {
+  const angle = (Math.PI * 2 * spoke) / SPOKES
+  if (cycle >= 0.58) {
+    const end = project(R_MIN, angle, DEPTH * 0.5)
+    return { x: end.x, y: end.y, size: 10, opacity: 0 }
+  }
+  const local = cycle / 0.58
+  const along = 0.62 * local ** 1.65
+  const { radius, depth } = surface(along)
+  const point = project(radius, angle, depth)
+  const fadeIn = cycle < 0.06 ? cycle / 0.06 : 1
+  const fadeOut = cycle > 0.52 ? Math.max(0, 1 - (cycle - 0.52) / 0.06) : 1
+  return {
+    x: point.x,
+    y: point.y,
+    size: 10.5 + radius * 6.5,
+    opacity: fadeIn * fadeOut,
   }
 }
+
+function exitPose(spoke: number, cycle: number): Pose {
+  if (cycle < 0.68) {
+    return { x: ORIGIN_X, y: SPOUT_BOTTOM.y + 4, size: 12, opacity: 0 }
+  }
+  const local = (cycle - 0.68) / 0.32
+  const fall = local ** 1.3
+  const angle = (Math.PI * 2 * spoke) / SPOKES
+  const spread = Math.cos(angle) * 14 * (1 - local * 0.8)
+  const startY = SPOUT_BOTTOM.y + 6
+  const endY = BOX.y + 6
+  const fadeIn = local < 0.14 ? local / 0.14 : 1
+  const fadeOut = local > 0.78 ? Math.max(0, 1 - (local - 0.78) / 0.22) : 1
+  return {
+    x: ORIGIN_X + spread,
+    y: startY + (endY - startY) * fall,
+    size: 12.5 - local * 1.5,
+    opacity: fadeIn * fadeOut,
+  }
+}
+
+const STATIC_CYCLES = [0.1, 0.24, 0.38, 0.49, 0.79, 0.91]
 
 export function GravityWell() {
-  const words = useRef<(SVGTextElement | null)[]>([])
+  const bowlRefs = useRef<(SVGTextElement | null)[]>([])
+  const exitRefs = useRef<(SVGTextElement | null)[]>([])
+  const intakeRef = useRef<SVGLineElement | null>(null)
   const reduced = useReducedMotion()
 
   useEffect(() => {
-    function place(index: number, progress: number) {
-      const pose = wordPose(WORDS[index].spoke, progress)
-      const node = words.current[index]
+    function applyPose(node: SVGTextElement | null, pose: Pose) {
       if (!node) return
       node.setAttribute("x", pose.x.toFixed(1))
       node.setAttribute("y", pose.y.toFixed(1))
@@ -140,8 +186,22 @@ export function GravityWell() {
       node.setAttribute("opacity", pose.opacity.toFixed(2))
     }
 
+    function render(cycles: number[]) {
+      let pulse = 0
+      cycles.forEach((cycle, index) => {
+        const spoke = WORDS[index].spoke
+        applyPose(bowlRefs.current[index], bowlPose(spoke, cycle))
+        applyPose(exitRefs.current[index], exitPose(spoke, cycle))
+        if (cycle >= 0.88 && cycle <= 1) {
+          const local = (cycle - 0.88) / 0.12
+          pulse = Math.max(pulse, Math.sin(local * Math.PI))
+        }
+      })
+      intakeRef.current?.setAttribute("opacity", (0.25 + pulse * 0.75).toFixed(2))
+    }
+
     if (reduced) {
-      WORDS.forEach((_, index) => place(index, 0.16 + index * 0.13))
+      render(STATIC_CYCLES)
       return
     }
 
@@ -149,16 +209,9 @@ export function GravityWell() {
     const started = performance.now()
 
     function tick(now: number) {
-      WORDS.forEach((_, index) => {
-        const cycle = ((now - started) / 9000 + index / WORDS.length) % 1
-        const fall =
-          cycle < 0.42
-            ? 0.7 * (cycle / 0.42) ** 2
-            : cycle < 0.78
-              ? 0.7 + ((cycle - 0.42) / 0.36) * 0.2
-              : 0.9 + ((cycle - 0.78) / 0.22) * 0.1
-        place(index, fall)
-      })
+      const base = (now - started) / 8400
+      const cycles = WORDS.map((_, index) => (base + index / WORDS.length) % 1)
+      render(cycles)
       frame = requestAnimationFrame(tick)
     }
 
@@ -167,93 +220,127 @@ export function GravityWell() {
   }, [reduced])
 
   return (
-    <svg className="shape-banner" viewBox="0 0 800 860" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-      {SPOKE_LINES.filter((line) => line.back).map((line) => (
-        <line
-          key={`b-${line.x1}-${line.y1}-${line.x2}`}
-          x1={line.x1}
-          y1={line.y1}
-          x2={line.x2}
-          y2={line.y2}
-          stroke="var(--shape)"
-          strokeOpacity="0.28"
-          strokeWidth="1"
-        />
-      ))}
-      {RING_PATHS.map((points, index) => (
-        <polyline
-          key={points}
-          points={points}
-          fill="none"
-          stroke="var(--shape)"
-          strokeOpacity={0.34 + (index / RINGS) * 0.5}
-          strokeWidth="1.05"
-        />
-      ))}
-      {SPOKE_LINES.filter((line) => !line.back).map((line) => (
-        <line
-          key={`f-${line.x1}-${line.y1}-${line.x2}`}
-          x1={line.x1}
-          y1={line.y1}
-          x2={line.x2}
-          y2={line.y2}
-          stroke="var(--shape)"
-          strokeOpacity="0.72"
-          strokeWidth="1.05"
-        />
-      ))}
-      <rect x={BOX.x + 6} y={BOX.y + 7} width={BOX.w} height={BOX.h} rx="12" fill="var(--well)" />
+    <svg className="shape-banner" viewBox="0 0 800 880" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <g
+        fill="var(--well-fill)"
+        stroke="var(--well-stroke)"
+        strokeWidth="0.85"
+        strokeLinejoin="round"
+      >
+        {BACK_QUADS.map((quad) => (
+          <polygon key={quad.id} points={quad.points} />
+        ))}
+      </g>
+
+      <g>
+        {WORDS.map((word, index) => {
+          const pose = bowlPose(word.spoke, STATIC_CYCLES[index])
+          return (
+            <text
+              key={`bowl-${word.text}`}
+              ref={(node) => {
+                bowlRefs.current[index] = node
+              }}
+              x={round(pose.x)}
+              y={round(pose.y)}
+              textAnchor="middle"
+              dominantBaseline="middle"
+              fill="var(--shape)"
+              stroke="var(--well-stage)"
+              strokeWidth="4"
+              strokeLinejoin="round"
+              paintOrder="stroke"
+              fontSize={round(pose.size)}
+              opacity={round(pose.opacity)}
+              style={{ fontFamily: "var(--font-mono), ui-monospace, monospace" }}
+            >
+              {word.text}
+            </text>
+          )
+        })}
+      </g>
+
+      <g
+        fill="var(--well-fill)"
+        stroke="var(--well-stroke)"
+        strokeWidth="0.85"
+        strokeLinejoin="round"
+      >
+        {FRONT_QUADS.map((quad) => (
+          <polygon key={quad.id} points={quad.points} />
+        ))}
+      </g>
+
+      <rect x={BOX.x + 6} y={BOX.y + 7} width={BOX.w} height={BOX.h} rx="14" fill="var(--well)" />
       <rect
         x={BOX.x}
         y={BOX.y}
         width={BOX.w}
         height={BOX.h}
-        rx="12"
+        rx="14"
         fill="var(--card)"
+        stroke="var(--well-stroke)"
+        strokeWidth="1.2"
+      />
+      <line
+        ref={intakeRef}
+        x1={BOX.x + 48}
+        y1={BOX.y + 1}
+        x2={BOX.x + BOX.w - 48}
+        y2={BOX.y + 1}
         stroke="var(--shape)"
-        strokeWidth="1.6"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        opacity="0.6"
       />
       <text
         x={BOX.x + BOX.w / 2}
-        y={BOX.y + 26}
+        y={BOX.y + 30}
         textAnchor="middle"
         fill="var(--ink)"
-        fontSize="16"
+        fontSize="17"
         style={{ fontFamily: "var(--font-mono), ui-monospace, monospace" }}
       >
         LLM
       </text>
       <text
         x={BOX.x + BOX.w / 2}
-        y={BOX.y + 46}
+        y={BOX.y + 52}
         textAnchor="middle"
         fill="var(--burgundy-bright)"
-        fontSize="12"
+        fontSize="12.5"
         style={{ fontFamily: "var(--font-mono), ui-monospace, monospace" }}
       >
         Qwen3-14B
       </text>
-      {WORDS.map((word, index) => {
-        const pose = wordPose(word.spoke, 0.08 + index * 0.08)
-        return (
-          <text
-            key={word.text}
-            ref={(node) => {
-              words.current[index] = node
-            }}
-            x={round(pose.x)}
-            y={round(pose.y)}
-            textAnchor="middle"
-            dominantBaseline="middle"
-            fill="var(--ink)"
-            fontSize={round(pose.size)}
-            opacity={round(pose.opacity)}
-            style={{ fontFamily: "var(--font-mono), ui-monospace, monospace" }}
-          >
-            {word.text}
-          </text>
-        )
-      })}
+
+      <g>
+        {WORDS.map((word, index) => {
+          const pose = exitPose(word.spoke, STATIC_CYCLES[index])
+          return (
+            <text
+              key={`exit-${word.text}`}
+              ref={(node) => {
+                exitRefs.current[index] = node
+              }}
+              x={round(pose.x)}
+              y={round(pose.y)}
+              textAnchor="middle"
+              dominantBaseline="middle"
+              fill="var(--shape)"
+              stroke="var(--well-stage)"
+              strokeWidth="4"
+              strokeLinejoin="round"
+              paintOrder="stroke"
+              fontSize={round(pose.size)}
+              opacity={round(pose.opacity)}
+              style={{ fontFamily: "var(--font-mono), ui-monospace, monospace" }}
+            >
+              {word.text}
+            </text>
+          )
+        })}
+      </g>
     </svg>
   )
 }
