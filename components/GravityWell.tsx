@@ -3,69 +3,97 @@
 import { useEffect, useRef } from "react"
 import { useReducedMotion } from "@/components/useReducedMotion"
 
-const CX = 400
-const CY = 268
-const RINGS = 18
-const ARMS = 16
-const OUTER_X = 322
-const OUTER_Y = 126
-const INNER_X = 36
-const INNER_Y = 15
-const TWIST = 0.95
+const RINGS = 28
+const SPOKES = 32
+const SAMPLES = 80
+const THROAT = 0.12
+const TILT = (32 * Math.PI) / 180
+const TWIST = (5 * Math.PI) / 180
+const COS = Math.cos(TILT)
+const SIN = Math.sin(TILT)
+const SIZE = 300
+const ORIGIN_X = 400
+const ORIGIN_Y = 214
 
-const WORDS = ["query", "context", "token", "embed", "retrieve", "agent", "rank", "answer"]
+const WORDS = [
+  { text: "query", spoke: 2 },
+  { text: "context", spoke: 8 },
+  { text: "token", spoke: 13 },
+  { text: "embed", spoke: 18 },
+  { text: "retrieve", spoke: 22 },
+  { text: "answer", spoke: 26 },
+]
 
 function round(value: number) {
   return Math.round(value * 100) / 100
 }
 
-function depthScale(t: number) {
-  return Math.pow(1 - t, 1.45)
+function surface(progress: number) {
+  const bowl = 0.62
+  if (progress <= bowl) {
+    const t = progress / bowl
+    const collapse = Math.pow(t, 2.1)
+    return {
+      radius: 1 - (1 - THROAT) * collapse,
+      depth: 0.72 * Math.pow(t, 1.8),
+    }
+  }
+  const t = (progress - bowl) / (1 - bowl)
+  return { radius: THROAT, depth: 0.72 + 1.35 * t }
 }
 
-function armAngle(index: number) {
-  return (Math.PI * 2 * index) / ARMS - Math.PI / 2
-}
-
-function tunnelPoint(t: number, angle: number) {
-  const scale = depthScale(t)
-  const turned = angle + t * TWIST
+function project(radius: number, angle: number, depth: number) {
+  const x = radius * Math.cos(angle + depth * TWIST)
+  const z = radius * Math.sin(angle + depth * TWIST)
+  const y = -depth
+  const y1 = y * COS - z * SIN
+  const z1 = y * SIN + z * COS
+  const persp = 5.4 / (5.4 - z1)
   return {
-    x: CX + (INNER_X + (OUTER_X - INNER_X) * scale) * Math.cos(turned),
-    y: CY + (INNER_Y + (OUTER_Y - INNER_Y) * scale) * Math.sin(turned),
-    scale,
+    x: ORIGIN_X + x * persp * SIZE,
+    y: ORIGIN_Y + -y1 * persp * SIZE,
+    z: z1,
   }
 }
 
-const RING_GEOM = Array.from({ length: RINGS }, (_, index) => {
-  const scale = depthScale(index / (RINGS - 1))
-  return {
-    rx: round(INNER_X + (OUTER_X - INNER_X) * scale),
-    ry: round(INNER_Y + (OUTER_Y - INNER_Y) * scale),
-    opacity: round(0.22 + (1 - scale) * 0.55),
-  }
-})
+function ringPoints(index: number) {
+  const { radius, depth } = surface(index / (RINGS - 1))
+  return Array.from({ length: SAMPLES + 1 }, (_, step) => {
+    const point = project(radius, (Math.PI * 2 * step) / SAMPLES, depth)
+    return `${round(point.x)},${round(point.y)}`
+  }).join(" ")
+}
 
-const ARM_PATHS = Array.from({ length: ARMS }, (_, index) => {
-  const angle = armAngle(index)
-  const commands: string[] = []
-  for (let step = 0; step <= 10; step += 1) {
-    const point = tunnelPoint(step / 10, angle)
-    const x = round(point.x)
-    const y = round(point.y)
-    commands.push(`${step === 0 ? "M" : "L"}${x} ${y}`)
-  }
-  return commands.join(" ")
-})
+const RING_PATHS = Array.from({ length: RINGS }, (_, index) => ringPoints(index))
 
-function wordPose(index: number, fall: number) {
-  const point = tunnelPoint(fall, armAngle(index * 2))
-  const visible = fall > 0.03 && fall < 0.93
+const SPOKE_LINES = Array.from({ length: SPOKES }, (_, spoke) => {
+  const angle = (Math.PI * 2 * spoke) / SPOKES
+  return Array.from({ length: RINGS - 1 }, (_, index) => {
+    const from = surface(index / (RINGS - 1))
+    const to = surface((index + 1) / (RINGS - 1))
+    const start = project(from.radius, angle, from.depth)
+    const end = project(to.radius, angle, to.depth)
+    return {
+      x1: round(start.x),
+      y1: round(start.y),
+      x2: round(end.x),
+      y2: round(end.y),
+      back: start.z + end.z < 0,
+    }
+  })
+}).flat()
+
+const MOUTH = project(0, 0, surface(1).depth)
+const BOX = { x: round(MOUTH.x - 86), y: round(MOUTH.y + 6), w: 172, h: 62 }
+
+function wordPose(spoke: number, progress: number) {
+  const { radius, depth } = surface(Math.min(progress, 0.6))
+  const point = project(radius, (Math.PI * 2 * spoke) / SPOKES, depth)
   return {
     x: point.x,
     y: point.y,
-    size: 7 + 15 * point.scale,
-    opacity: visible ? 0.45 + point.scale * 0.55 : 0,
+    size: 9 + radius * 8,
+    opacity: progress < 0.05 || progress > 0.56 ? 0 : 0.7 + radius * 0.3,
   }
 }
 
@@ -74,8 +102,8 @@ export function GravityWell() {
   const reduced = useReducedMotion()
 
   useEffect(() => {
-    function place(index: number, fall: number) {
-      const pose = wordPose(index, fall)
+    function place(index: number, progress: number) {
+      const pose = wordPose(WORDS[index].spoke, progress)
       const node = words.current[index]
       if (!node) return
       node.setAttribute("x", pose.x.toFixed(1))
@@ -85,7 +113,7 @@ export function GravityWell() {
     }
 
     if (reduced) {
-      WORDS.forEach((_, index) => place(index, 0.12 + (index % 4) * 0.18))
+      WORDS.forEach((_, index) => place(index, 0.12 + (index % 3) * 0.18))
       return
     }
 
@@ -94,8 +122,8 @@ export function GravityWell() {
 
     function tick(now: number) {
       WORDS.forEach((_, index) => {
-        const cycle = ((now - started) / 6200 + index / WORDS.length) % 1
-        place(index, cycle ** 1.2)
+        const cycle = ((now - started) / 7000 + index / WORDS.length) % 1
+        place(index, cycle ** 1.15)
       })
       frame = requestAnimationFrame(tick)
     }
@@ -105,29 +133,46 @@ export function GravityWell() {
   }, [reduced])
 
   return (
-    <svg className="shape-banner" viewBox="0 0 800 520" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-      {ARM_PATHS.map((path) => (
-        <path key={path} d={path} fill="none" stroke="var(--shape)" strokeOpacity="0.28" strokeWidth="1" />
-      ))}
-      {RING_GEOM.map((ring) => (
-        <ellipse
-          key={`${ring.rx}-${ring.ry}`}
-          cx={CX}
-          cy={CY}
-          rx={ring.rx}
-          ry={ring.ry}
-          fill="none"
+    <svg className="shape-banner" viewBox="0 0 800 860" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      {SPOKE_LINES.filter((line) => line.back).map((line) => (
+        <line
+          key={`b-${line.x1}-${line.y1}-${line.x2}`}
+          x1={line.x1}
+          y1={line.y1}
+          x2={line.x2}
+          y2={line.y2}
           stroke="var(--shape)"
-          strokeOpacity={ring.opacity}
-          strokeWidth="1.2"
+          strokeOpacity="0.28"
+          strokeWidth="1"
         />
       ))}
-      <ellipse cx={CX} cy={CY} rx={INNER_X + 10} ry={INNER_Y + 5} fill="var(--well)" stroke="var(--shape)" strokeWidth="1.6" />
+      {RING_PATHS.map((points, index) => (
+        <polyline
+          key={points}
+          points={points}
+          fill="none"
+          stroke="var(--shape)"
+          strokeOpacity={0.34 + (index / RINGS) * 0.5}
+          strokeWidth="1.05"
+        />
+      ))}
+      {SPOKE_LINES.filter((line) => !line.back).map((line) => (
+        <line
+          key={`f-${line.x1}-${line.y1}-${line.x2}`}
+          x1={line.x1}
+          y1={line.y1}
+          x2={line.x2}
+          y2={line.y2}
+          stroke="var(--shape)"
+          strokeOpacity="0.72"
+          strokeWidth="1.05"
+        />
+      ))}
       {WORDS.map((word, index) => {
-        const pose = wordPose(index, 0.02)
+        const pose = wordPose(word.spoke, 0.08 + index * 0.08)
         return (
           <text
-            key={word}
+            key={word.text}
             ref={(node) => {
               words.current[index] = node
             }}
@@ -137,12 +182,44 @@ export function GravityWell() {
             dominantBaseline="middle"
             fill="var(--shape)"
             fontSize={round(pose.size)}
+            opacity={round(pose.opacity)}
             style={{ fontFamily: "var(--font-mono), ui-monospace, monospace" }}
           >
-            {word}
+            {word.text}
           </text>
         )
       })}
+      <rect x={BOX.x + 6} y={BOX.y + 7} width={BOX.w} height={BOX.h} rx="12" fill="var(--well)" />
+      <rect
+        x={BOX.x}
+        y={BOX.y}
+        width={BOX.w}
+        height={BOX.h}
+        rx="12"
+        fill="var(--card)"
+        stroke="var(--shape)"
+        strokeWidth="1.6"
+      />
+      <text
+        x={BOX.x + BOX.w / 2}
+        y={BOX.y + 26}
+        textAnchor="middle"
+        fill="var(--ink)"
+        fontSize="16"
+        style={{ fontFamily: "var(--font-mono), ui-monospace, monospace" }}
+      >
+        LLM
+      </text>
+      <text
+        x={BOX.x + BOX.w / 2}
+        y={BOX.y + 46}
+        textAnchor="middle"
+        fill="var(--burgundy-bright)"
+        fontSize="12"
+        style={{ fontFamily: "var(--font-mono), ui-monospace, monospace" }}
+      >
+        Qwen3-14B
+      </text>
     </svg>
   )
 }

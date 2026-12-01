@@ -57,7 +57,7 @@ export default function HomePage() {
             </a>
           </div>
         </div>
-        <div className="relative aspect-[16/11] overflow-hidden rounded-3xl border border-line bg-page">
+        <div className="relative aspect-[6/7] overflow-hidden rounded-3xl border border-line bg-page">
           <GravityWell />
         </div>
       </section>
