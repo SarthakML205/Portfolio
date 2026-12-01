@@ -18,7 +18,8 @@
   --hover-ink: #04221f;
   --shape: #5eead4;
   --shape-line: rgba(94, 234, 212, 0.72);
-  --shape-dim: rgba(243, 245, 246, 0.34);
+  --shape-dim: rgba(243, 245, 246, 0.38);
+  --well: #07090b;
 }
 
 [data-theme="light"] {
@@ -37,8 +38,9 @@
   --grid: rgba(20, 23, 26, 0.055);
   --hover-ink: #ffffff;
   --shape: #0e6b66;
-  --shape-line: rgba(14, 107, 102, 0.72);
+  --shape-line: rgba(14, 107, 102, 0.7);
   --shape-dim: rgba(20, 23, 26, 0.28);
+  --well: #d5dbdf;
 }
 
 @theme inline {
@@ -156,51 +158,32 @@ body {
   height: 100%;
 }
 
-.shape-spin,
-.shape-spin-rev,
-.shape-spin-slow {
-  transform-box: fill-box;
-  transform-origin: center;
+.rail {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 0.25rem;
+  scrollbar-width: none;
 }
 
-.shape-spin {
-  animation: spin-shape 42s linear infinite;
+.rail::-webkit-scrollbar {
+  display: none;
 }
 
-.shape-spin-rev {
-  animation: spin-shape 70s linear infinite reverse;
+.rail-btn {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
 }
 
-.shape-spin-slow {
-  animation: spin-shape 28s linear infinite;
-}
-
-.shape-drift {
-  animation: drift-shape 16s ease-in-out infinite alternate;
-}
-
-.shape-glide {
-  animation: glide-shape 14s ease-in-out infinite;
-}
-
-.shape-glide-late {
-  animation: glide-shape 18s ease-in-out infinite;
-  animation-delay: -6s;
-}
-
-@keyframes spin-shape {
-  to { transform: rotate(360deg); }
-}
-
-@keyframes drift-shape {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-36px, 22px, 0); }
-}
-
-@keyframes glide-shape {
-  0% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(-28px, 22px, 0); }
-  100% { transform: translate3d(0, 0, 0); }
+.rail-btn:hover {
+  border-color: var(--burgundy-bright);
 }
 
 .hero-shade {
@@ -302,13 +285,7 @@ body {
   .hero-rise,
   .reveal,
   .mark-orbit,
-  .ticker-track,
-  .shape-spin,
-  .shape-spin-rev,
-  .shape-spin-slow,
-  .shape-drift,
-  .shape-glide,
-  .shape-glide-late {
+  .ticker-track {
     animation: none !important;
   }
 }
