@@ -1,0 +1,11 @@
+title: Multi-Stock Portfolio RL
+slug: market-analysis-rl
+year: 2026
+role: Research
+tags: LSTM, PPO, SAC
+github: https://github.com/SarthakML205/Market_analysis-RL
+video:
+featured: no
+order: 40
+stack: Python, Jupyter
+summary: A hybrid allocator for six tech stocks. LSTM forecasts sit next to PPO and SAC policies, scored on risk-adjusted return against buy-and-hold and equal weight.

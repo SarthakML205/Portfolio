@@ -1,0 +1,11 @@
+slug: portfolio-mean-variance
+title: Mean-Variance Portfolio Lab
+
+problem:
+Looking at one stock at a time misses the only part of risk that diversification can change: how the returns move together.
+
+approach:
+The lab implements a Markowitz pipeline. Returns, covariance, and constraints feed an optimizer, and a Streamlit dashboard walks the book tab by tab so the frontier is something you can inspect rather than a formula in a notebook.
+
+outcome:
+The repository ships with a recorded walkthrough of that dashboard. The video is the demo. The code is the optimizer, the data loader, and the indicators behind the charts.

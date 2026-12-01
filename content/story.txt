@@ -1,0 +1,18 @@
+lede: I build production generative AI systems: agentic workflows, retrieval that has to answer in more than one language, and the checks that tell me whether an answer is real.
+
+s1-title: How I got here
+s1-body: I studied computer science at Parul University and finished a B.Tech in 2024 with a CGPA of 8.34. I am completing a minor in AI at IIT Ropar, from January 2025 through April 2026. The work I want is the part after a demo: the corpus, the route, the refusal, and an interface a person can check.
+
+s2-title: Datasmith
+s2-body: Since July 2025 I have been an Associate Gen AI Engineer at Datasmith AI in Pune. On MHADA Saathi I work on a Marathi and English assistant. It uses a dual-embedding RAG stack with Qdrant, and a LangGraph workflow that routes queries and reads intent. The chat reports live status for lotteries and NOC requests, on FastAPI and open-source Qwen models.
+
+From January to July 2025 I interned at the same company on Genesis Genie. The job was to turn static Mitsubishi Genesis manuals into a guided next-step troubleshooting flow. Two Gemini-backed chats split product questions from newsletter and whitepaper retrieval, and a React interface rendered the relevant image beside the instruction.
+
+s3-title: Petitions
+s3-body: Alongside the assistant I work on a petition system that turns unstructured legal PDFs into searchable records. A vision-language pipeline extracts the legal components and builds a clickable index, and a summarizer shortens the first pass a reviewer has to make.
+
+s4-title: The public bench
+s4-body: Outside the job I keep a public bench on GitHub. It includes a PyTorch Monte Carlo pricer, a from-scratch comparison of RNN, LSTM, GRU, and Bi-LSTM on IMDb, and a churn model that flags 78.3 percent of held-out leavers. The write-ups sit with the code.
+
+s5-title: How I work with people
+s5-body: I have sat on-site with a client, gathered the requirements, and written the manuals and process notes that sit between a model and the people who have to use it. The technical work and that translation are the same job.

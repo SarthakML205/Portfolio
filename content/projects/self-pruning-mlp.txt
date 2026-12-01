@@ -1,0 +1,11 @@
+title: Self-Pruning MLP
+slug: self-pruning-mlp
+year: 2026
+role: Platform engineering
+tags: NumPy, Autodiff, Pruning
+github: https://github.com/SarthakML205/Self_Pruning_MLP
+video:
+featured: no
+order: 30
+stack: Python, NumPy
+summary: A deep learning framework written in NumPy, with no PyTorch or TensorFlow, and a network that prunes itself as it trains.

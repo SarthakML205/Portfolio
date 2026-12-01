@@ -1,0 +1,11 @@
+title: Pedestrian Crossing Predictor
+slug: crossing-challenge
+year: 2026
+role: Applied ML
+tags: LightGBM, Tracking
+github: https://github.com/SarthakML205/crossing-challenge
+video:
+featured: no
+order: 15
+stack: Python, LightGBM
+summary: A take-home model that predicts whether a pedestrian will cross in the next two seconds, and where they will be. The submitted path is a LightGBM intent classifier over 26 features.

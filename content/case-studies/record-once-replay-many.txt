@@ -1,0 +1,11 @@
+slug: record-once-replay-many
+title: Record Once, Replay Many
+
+problem:
+A lot of back-office software has a screen and no API. Calling a model on every replay is slow, expensive, and not the same action twice.
+
+approach:
+Discovery is a computer-use loop. Playwright observes a mock credit-union portal and a model decides the next step while a person can still interrupt. Once the path is known, replay runs without a model. The target app is a small React portal so the loop can be tested end to end.
+
+outcome:
+The same goal, looking up a member and opening an account, can be discovered once and replayed as a deterministic script. The repository keeps the discovery agent, the replay engine, and the tests apart.

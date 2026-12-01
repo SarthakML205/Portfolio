@@ -1,0 +1,11 @@
+slug: customer-attrition-analytics
+title: Customer Attrition Analytics
+
+problem:
+A telecom book with a 26 percent churn rate will look accurate if the model simply predicts that nobody leaves. The useful question is which customers are about to leave, and whether the score is calibrated enough to spend a retention offer on.
+
+approach:
+I built the pipeline from the IBM telco table: cleaning, 45 features, a stratified split, and SMOTE only on the training fold. Logistic regression, random forest, and XGBoost each went through 5-fold grid search scored on ROC-AUC. The Streamlit suite is the second half of the project: a live risk score, probability calibration, and a leaderboard so the choice of model is visible.
+
+outcome:
+Logistic regression was the champion, with ROC-AUC 0.8408 and recall 0.7829. It flagged 78.3 percent of actual churners on the held-out set. Month-to-month contracts, fiber, and short tenure sat at the top of the shared drivers. The demo video is the app, not a slide.

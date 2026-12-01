@@ -1,6 +1,6 @@
 # Portfolio
 
-A multi-page site for an AI engineer. Edit your details in [`content/site.ts`](content/site.ts). The pages read that file, so you can change your name, bio, experience, and projects without touching the layout.
+A dark, multi-page site for Sarthak Pandey. The layout is a quiet works index: a mark and name, then project cards, with About, Research, and Contact on a bottom dock.
 
 ## Run locally
 
@@ -9,14 +9,14 @@ npm install
 npm run dev
 ```
 
-## Update your information
+## Update the words
 
-Open `content/site.ts` and replace the sample profile, skills, experience, and projects.
+Edit the text files in [`content/`](content/README.txt). A new `.txt` file in `experience`, `projects`, `case-studies`, or `research` shows up on the site without a layout change. The format is written in `content/README.txt`.
 
-- Each project needs a unique `slug`. Its page is `/projects/<slug>`.
-- Set `featured` to `true` to show a project on the home page.
-- To add a resume, put a PDF at `public/resume.pdf` and set `resumeUrl` to `"/resume.pdf"`.
-- When you have a domain, set `siteUrl` (for example `"https://example.com"`).
+- `featured: yes` on a project puts it on the home page.
+- `video:` is a direct mp4 link. Leave it blank when there is no demo.
+- A case study uses the same `slug` as its project.
+- A research note with `status: coming-soon` stays on the list and does not open. `status: published` opens a page.
 
 ## Deploy
 

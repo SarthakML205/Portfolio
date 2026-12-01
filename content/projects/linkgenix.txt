@@ -1,0 +1,11 @@
+title: Linkgenix
+slug: linkgenix
+year: 2025
+role: Product engineering
+tags: FastAPI, Gemini, Streamlit
+github: https://github.com/SarthakML205/Linkgenix
+video:
+featured: no
+order: 20
+stack: FastAPI, Streamlit, Gemini
+summary: An assistant that turns a note or a PDF into a LinkedIn draft, with image generation and a small API beside the Streamlit app.

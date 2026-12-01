@@ -1,17 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --page: #f6f4f2;
-  --ink: #161616;
-  --muted: #5c5856;
-  --line: #e4e0dc;
-  --surface: #ffffff;
-  --burgundy: #6e2430;
-  --burgundy-deep: #4a1820;
-  --burgundy-bright: #c47886;
-  --hero: #121212;
-  --hero-ink: #f4f1ee;
-  --hero-muted: #b7b2ac;
+  --page: #0a0a0a;
+  --ink: #f3f0ec;
+  --muted: #9c9690;
+  --line: rgba(255, 255, 255, 0.1);
+  --burgundy: #8d3344;
+  --burgundy-bright: #d7a8b0;
+  --card: #111111;
 }
 
 @theme inline {
@@ -19,15 +15,11 @@
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
-  --color-surface: var(--surface);
   --color-burgundy: var(--burgundy);
-  --color-burgundy-deep: var(--burgundy-deep);
   --color-burgundy-bright: var(--burgundy-bright);
-  --color-hero: var(--hero);
-  --color-hero-ink: var(--hero-ink);
-  --color-hero-muted: var(--hero-muted);
+  --color-card: var(--card);
   --font-sans: var(--font-source-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-source-serif), ui-serif, Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 }
 
 html {
@@ -42,22 +34,69 @@ body {
 
 ::selection {
   background: var(--burgundy);
-  color: var(--hero-ink);
+  color: var(--ink);
 }
 
 :focus-visible {
-  outline: 2px solid var(--burgundy);
+  outline: 2px solid var(--burgundy-bright);
   outline-offset: 3px;
 }
 
-.on-dark :focus-visible {
-  outline-color: var(--burgundy-bright);
+.mark {
+  position: relative;
+  width: min(92vw, 520px);
+  height: 230px;
+  margin-inline: auto;
+}
+
+.mark-field {
+  position: absolute;
+  inset: -20px 0 auto;
+  height: 280px;
+  background-image: radial-gradient(circle, rgba(215, 168, 176, 0.95) 1px, transparent 1.25px);
+  background-size: 12px 12px;
+  mask-image: radial-gradient(ellipse at 50% 62%, #000 0 34%, transparent 70%);
+}
+
+.mark-orbit {
+  position: absolute;
+  top: 58px;
+  left: 50%;
+  width: min(78vw, 360px);
+  height: 150px;
+  border: 1px dashed rgba(215, 168, 176, 0.45);
+  border-radius: 50%;
+  transform: translateX(-50%);
+  animation: spin 28s linear infinite;
+}
+
+.card-field {
+  background-image: radial-gradient(circle, rgba(215, 168, 176, 0.85) 1.1px, transparent 1.35px);
+  background-size: 14px 14px;
+  mask-image: radial-gradient(ellipse at 50% 42%, #000 0 42%, transparent 80%);
+}
+
+.mark-sat {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--ink);
+  box-shadow: 0 0 12px var(--burgundy-bright);
+}
+
+@keyframes spin {
+  to {
+    transform: translateX(-50%) rotate(360deg);
+  }
 }
 
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -65,22 +104,8 @@ body {
   }
 }
 
-@keyframes draw-rule {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
 .hero-rise {
-  animation: rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.hero-rule {
-  transform-origin: left center;
-  animation: draw-rule 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both;
+  animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @supports (animation-timeline: view()) {
@@ -108,10 +133,8 @@ body {
   }
 
   .hero-rise,
-  .hero-rule,
-  .reveal {
+  .reveal,
+  .mark-orbit {
     animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
   }
 }

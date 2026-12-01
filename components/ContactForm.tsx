@@ -9,16 +9,16 @@ export function ContactForm({ email }: { email: string }) {
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const subject = `Portfolio note from ${name}`
+    const subject = `Note from ${name}`
     const body = `${message}\n\n— ${name}\n${from}`
     window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
   }
 
   const fieldClass =
-    "w-full border border-line bg-surface px-3 py-2.5 text-ink"
+    "w-full rounded-xl border border-white/10 bg-black px-3 py-2.5 text-sm text-ink"
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-5">
+    <form onSubmit={onSubmit} className="flex flex-col gap-4">
       <label className="flex flex-col gap-2 text-sm" htmlFor="contact-name">
         Name
         <input
@@ -59,12 +59,12 @@ export function ContactForm({ email }: { email: string }) {
       <div>
         <button
           type="submit"
-          className="inline-flex items-center justify-center bg-burgundy px-5 py-2.5 text-sm font-medium text-hero-ink transition-colors hover:bg-burgundy-deep"
+          className="rounded-full bg-white px-4 py-2 text-sm font-medium text-black hover:bg-burgundy-bright"
         >
           Compose email
         </button>
         <p className="mt-3 max-w-md text-sm leading-relaxed text-muted">
-          This opens your email app with the note addressed to {email}. Nothing is stored on this site.
+          This opens your email app addressed to {email}. Nothing is stored on this site.
         </p>
       </div>
     </form>

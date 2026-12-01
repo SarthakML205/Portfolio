@@ -2,166 +2,133 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
-import { Reveal } from "@/components/Reveal"
-import { projects } from "@/content/site"
-import { getProject, getProjectNeighbors } from "@/lib/content"
+import { getCaseStudy, listProjects, projectSlugs } from "@/lib/text-content"
 
 type ProjectPageProps = {
   params: Promise<{ slug: string }>
 }
 
 export function generateStaticParams() {
-  return projects.map((project) => ({ slug: project.slug }))
+  return projectSlugs().map((slug) => ({ slug }))
 }
 
 export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {
   const { slug } = await params
-  const project = getProject(slug)
-  if (!project) {
-    return { title: "Project" }
-  }
-  return {
-    title: project.title,
-    description: project.summary,
-  }
+  const study = getCaseStudy(slug)
+  if (!study) return { title: "Project" }
+  return { title: study.title, description: study.summary || study.problem }
+}
+
+function Paragraphs({ text }: { text: string }) {
+  const parts = text.split(/\n\n+/).map((part) => part.trim()).filter(Boolean)
+  return (
+    <div className="mt-3 space-y-3 text-sm leading-relaxed text-muted">
+      {parts.map((part) => (
+        <p key={part}>{part}</p>
+      ))}
+    </div>
+  )
 }
 
 export default function ProjectPage({ params }: ProjectPageProps) {
   return (
-    <Suspense fallback={<ProjectFallback />}>
+    <Suspense fallback={<main id="content" className="px-6 py-16 text-sm text-muted">Loading project…</main>}>
       <ProjectArticle params={params} />
     </Suspense>
   )
 }
 
-function ProjectFallback() {
-  return (
-    <main id="content" className="mx-auto min-h-[60vh] w-full max-w-5xl px-6 py-20">
-      <p className="text-sm text-muted">Loading project…</p>
-    </main>
-  )
-}
-
 async function ProjectArticle({ params }: ProjectPageProps) {
   const { slug } = await params
-  const project = getProject(slug)
-  if (!project) {
-    notFound()
-  }
+  const study = getCaseStudy(slug)
+  if (!study) notFound()
 
-  const { previous, next } = getProjectNeighbors(project.slug)
+  const others = listProjects().filter((project) => project.slug !== slug).slice(0, 3)
   const sections = [
-    { title: "Problem", paragraphs: project.problem },
-    { title: "Approach", paragraphs: project.approach },
-    { title: "Outcome", paragraphs: project.outcome },
-  ]
+    { title: "Problem", text: study.problem },
+    { title: "Approach", text: study.approach },
+    { title: "Outcome", text: study.outcome },
+  ].filter((section) => section.text)
 
   return (
-    <main id="content">
-      <article>
-        <header className="border-b border-line">
-          <div className="mx-auto max-w-5xl px-6 py-16 md:py-20">
-            <Link
-              href="/projects"
-              className="text-sm text-burgundy underline decoration-burgundy/40 underline-offset-4 hover:decoration-burgundy"
-            >
-              All projects
-            </Link>
-            <p className="mt-8 text-xs font-medium tracking-[0.18em] text-burgundy uppercase">
-              {project.year}
-            </p>
-            <h1 className="mt-4 max-w-3xl font-serif text-4xl leading-tight tracking-tight md:text-6xl">
-              {project.title}
-            </h1>
-            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">{project.summary}</p>
-            <dl className="mt-10 grid gap-6 border-t border-line pt-6 sm:grid-cols-3">
-              <div>
-                <dt className="text-xs tracking-[0.16em] text-muted uppercase">Role</dt>
-                <dd className="mt-2">{project.role}</dd>
-              </div>
-              <div>
-                <dt className="text-xs tracking-[0.16em] text-muted uppercase">Year</dt>
-                <dd className="mt-2">{project.year}</dd>
-              </div>
-              <div>
-                <dt className="text-xs tracking-[0.16em] text-muted uppercase">Tags</dt>
-                <dd className="mt-2">{project.tags.join(", ")}</dd>
-              </div>
-            </dl>
-          </div>
-        </header>
+    <main id="content" className="px-6 pt-8">
+      <Link href="/projects" className="font-mono text-[11px] tracking-[0.16em] text-muted uppercase hover:text-ink">
+        ← Back
+      </Link>
+      <article className="mx-auto mt-8 max-w-3xl">
+        <p className="font-mono text-[11px] tracking-[0.18em] text-burgundy-bright uppercase">{study.year}</p>
+        <h1 className="mt-3 text-3xl tracking-tight md:text-4xl">{study.title}</h1>
+        {study.summary ? <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted">{study.summary}</p> : null}
 
-        <div className="mx-auto max-w-5xl px-6 py-16">
-          <div className="max-w-3xl space-y-14">
-            {sections.map((section) => (
-              <Reveal key={section.title}>
-                <section aria-labelledby={`${project.slug}-${section.title}`}>
-                  <h2
-                    id={`${project.slug}-${section.title}`}
-                    className="font-serif text-3xl tracking-tight"
-                  >
-                    {section.title}
-                  </h2>
-                  <div className="mt-4 space-y-4 text-lg leading-relaxed">
-                    {section.paragraphs.map((paragraph) => (
-                      <p key={paragraph}>{paragraph}</p>
-                    ))}
-                  </div>
-                </section>
-              </Reveal>
-            ))}
-          </div>
-
-          {project.links && project.links.length > 0 ? (
-            <Reveal>
-              <section className="mt-14" aria-labelledby="project-links">
-                <h2 id="project-links" className="font-serif text-3xl tracking-tight">
-                  Links
-                </h2>
-                <ul className="mt-4 flex flex-col gap-2">
-                  {project.links.map((link) => (
-                    <li key={link.href}>
-                      <a
-                        href={link.href}
-                        className="text-burgundy underline decoration-burgundy/40 underline-offset-4 hover:decoration-burgundy"
-                        rel="noreferrer"
-                        target="_blank"
-                      >
-                        {link.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            </Reveal>
+        <dl className="mt-8 grid gap-4 border-y border-white/10 py-5 sm:grid-cols-2">
+          {study.role ? (
+            <div>
+              <dt className="font-mono text-[10px] tracking-[0.16em] text-muted uppercase">Role</dt>
+              <dd className="mt-1 text-sm">{study.role}</dd>
+            </div>
           ) : null}
+          {study.stack ? (
+            <div>
+              <dt className="font-mono text-[10px] tracking-[0.16em] text-muted uppercase">Stack</dt>
+              <dd className="mt-1 text-sm">{study.stack}</dd>
+            </div>
+          ) : null}
+          {study.tags.length > 0 ? (
+            <div>
+              <dt className="font-mono text-[10px] tracking-[0.16em] text-muted uppercase">Tags</dt>
+              <dd className="mt-1 text-sm">{study.tags.join(", ")}</dd>
+            </div>
+          ) : null}
+          {study.github ? (
+            <div>
+              <dt className="font-mono text-[10px] tracking-[0.16em] text-muted uppercase">Code</dt>
+              <dd className="mt-1 text-sm">
+                <a href={study.github} className="text-burgundy-bright hover:text-ink" rel="noreferrer" target="_blank">
+                  GitHub
+                </a>
+              </dd>
+            </div>
+          ) : null}
+        </dl>
 
-          <nav aria-label="More projects" className="mt-16 grid gap-6 border-t border-line pt-8 sm:grid-cols-2">
-            {previous ? (
-              <Link href={`/projects/${previous.slug}`} className="group block">
-                <p className="text-xs tracking-[0.16em] text-muted uppercase">Previous</p>
-                <p className="mt-2 font-serif text-2xl tracking-tight group-hover:text-burgundy">
-                  {previous.title}
-                </p>
-              </Link>
-            ) : null}
-            {next ? (
-              <Link
-                href={`/projects/${next.slug}`}
-                className={
-                  previous
-                    ? "group block sm:text-right"
-                    : "group block sm:col-start-2 sm:text-right"
-                }
-              >
-                <p className="text-xs tracking-[0.16em] text-muted uppercase">Next</p>
-                <p className="mt-2 font-serif text-2xl tracking-tight group-hover:text-burgundy">
-                  {next.title}
-                </p>
-              </Link>
-            ) : null}
-          </nav>
+        {study.video ? (
+          <video
+            className="mt-8 w-full rounded-2xl border border-white/10 bg-black"
+            controls
+            playsInline
+            preload="metadata"
+            src={`/media/${study.slug}`}
+          >
+            <a href={study.video}>Watch the demo</a>
+          </video>
+        ) : null}
+
+        <div className="mt-10 space-y-10">
+          {sections.map((section) => (
+            <section key={section.title}>
+              <h2 className="text-xl tracking-tight">{section.title}</h2>
+              <Paragraphs text={section.text} />
+            </section>
+          ))}
         </div>
+
+        {others.length > 0 ? (
+          <section className="mt-14 border-t border-white/10 pt-6">
+            <h2 className="font-mono text-[11px] tracking-[0.16em] text-muted uppercase">More work</h2>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+              {others.map((project) => (
+                <li key={project.slug}>
+                  <Link href={`/projects/${project.slug}`} className="block rounded-xl border border-white/10 p-4 hover:border-burgundy-bright">
+                    <p className="text-sm">{project.title}</p>
+                    <p className="mt-2 font-mono text-[10px] tracking-[0.14em] text-muted uppercase">
+                      {project.tags.slice(0, 2).join(" · ")}
+                    </p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
       </article>
     </main>
   )
