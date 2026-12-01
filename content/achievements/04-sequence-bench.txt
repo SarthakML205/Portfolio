@@ -1,5 +1,0 @@
-title: Sequence models with no head start
-metric: F1 0.8803
-order: 30
-icon: /images/icon-eval.jpg
-body: RNN, LSTM, GRU, and Bi-LSTM trained on the same 50,000 IMDb reviews, without pretrained embeddings. The GRU led on F1.

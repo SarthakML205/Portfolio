@@ -1,5 +1,0 @@
-title: The training behind the work
-metric: CGPA 8.34
-order: 10
-icon: /images/icon-agents.jpg
-body: B.Tech in Computer Science from Parul University, 2024. A minor in AI at IIT Ropar runs from January 2025 through April 2026.

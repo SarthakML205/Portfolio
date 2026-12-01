@@ -2,6 +2,10 @@ title: Local Research Council
 slug: local-research-council
 year: 2026
 role: Systems
+category: On-device agents
+index: 01
+subtitle: An offline research copilot that debates papers without cloud inference
+context: Public research · Apple Silicon
 tags: On-device, Agents, Qdrant
 github: https://github.com/SarthakML205/Local_Research_Council
 video:

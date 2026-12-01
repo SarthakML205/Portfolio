@@ -2,6 +2,10 @@ title: Multi-Stock Portfolio RL
 slug: market-analysis-rl
 year: 2026
 role: Research
+category: Reinforcement learning
+index: 05
+subtitle: LSTM weight forecasts beside PPO and SAC, on six tech names
+context: Public research
 tags: LSTM, PPO, SAC
 github: https://github.com/SarthakML205/Market_analysis-RL
 video:

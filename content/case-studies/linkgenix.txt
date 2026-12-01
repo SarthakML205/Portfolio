@@ -1,11 +1,13 @@
 slug: linkgenix
 title: Linkgenix
 
+overview:
+The repo is the product path: upload, draft, and an API beside the screen. It is the earlier, smaller cousin of the document systems at Datasmith.
+
 problem:
 Turning a document into a post is mostly formatting and judgment, and it gets redone by hand every time the source changes.
 
-approach:
-Linkgenix takes a note or a PDF. Gemini reads the document, including a vision pass on the PDF, and drafts a LinkedIn post with hashtags. A second path can generate an image. FastAPI exposes the steps. Streamlit is the interface.
-
-outcome:
-The repo is the product path: upload, draft, and an API beside the screen. It is the earlier, smaller cousin of the document systems I now work on at Datasmith.
+built:
+Linkgenix takes a note or a PDF. Gemini reads the document, including a vision pass on the PDF, and drafts a LinkedIn post with hashtags.
+A second path can generate an image.
+FastAPI exposes the steps. Streamlit is the interface.

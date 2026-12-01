@@ -45,18 +45,26 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Script id="theme-init" strategy="beforeInteractive">
           {`(function(){try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}})();`}
         </Script>
-        <a
-          href="#content"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-card focus:px-3 focus:py-2"
-        >
-          Skip to content
-        </a>
-        <PageTransition>{children}</PageTransition>
-        <footer className="px-6 pt-8 pb-24 text-center text-xs text-muted">
-          <a href={`mailto:${profile.email}`} className="hover:text-ink">
-            {profile.email}
+        <div className="bg-motion" aria-hidden="true">
+          <div className="bg-grid" />
+          <span className="orb orb-a" />
+          <span className="orb orb-b" />
+          <span className="orb orb-c" />
+        </div>
+        <div className="relative z-10 flex min-h-full flex-1 flex-col">
+          <a
+            href="#content"
+            className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-card focus:px-3 focus:py-2"
+          >
+            Skip to content
           </a>
-        </footer>
+          <PageTransition>{children}</PageTransition>
+          <footer className="px-6 pt-8 pb-24 text-center text-xs text-muted">
+            <a href={`mailto:${profile.email}`} className="hover:text-ink">
+              {profile.email}
+            </a>
+          </footer>
+        </div>
         <Dock />
       </body>
     </html>

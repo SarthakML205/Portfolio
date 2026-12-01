@@ -1,0 +1,19 @@
+title: Case Law & Petition Management
+slug: case-law-petitions
+year: 2025
+role: AI engineer
+category: Legal AI
+index: 06
+subtitle: Structured extraction and full-text search for the Legal Department
+context: Datasmith.ai · Government of Maharashtra
+live:
+liveLabel:
+tags: Python, LLMs, Full-text search
+github:
+video:
+featured: no
+lane: shipped
+summary: A petition management system for the Legal Department of the Government of Maharashtra that extracts structured information from petitions and makes every case searchable.
+order: 60
+stack: Python, LLMs, Information extraction, Full-text search
+image:

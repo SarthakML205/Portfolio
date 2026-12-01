@@ -1,5 +1,0 @@
-title: Fewer paths for the same price
-metric: About 100×
-order: 20
-icon: /images/icon-quant.jpg
-body: Sobol sampling reached a 0.1 percent pricing error with about 5,000 paths. Plain Monte Carlo needed about 500,000.

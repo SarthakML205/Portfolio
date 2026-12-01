@@ -3,32 +3,42 @@
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
-  --page: #0a0a0a;
-  --ink: #f3f0ec;
-  --muted: #9c9690;
-  --line: rgba(255, 255, 255, 0.12);
-  --burgundy: #8d3344;
-  --burgundy-bright: #d7a8b0;
-  --card: #141414;
-  --fill: #f3f0ec;
-  --fill-ink: #121212;
-  --dock: rgba(12, 12, 12, 0.82);
-  --hero-shade: rgba(10, 10, 10, 0.55);
+  --page: #1a1220;
+  --ink: #fff7f4;
+  --muted: #cbbec6;
+  --line: rgba(255, 214, 224, 0.18);
+  --burgundy: #ff5d7e;
+  --burgundy-bright: #ff9bb0;
+  --card: rgba(48, 30, 42, 0.94);
+  --fill: #ffe4ea;
+  --fill-ink: #2a121c;
+  --dock: rgba(36, 20, 32, 0.82);
+  --hero-shade: rgba(26, 18, 32, 0.38);
+  --glow-a: rgba(255, 80, 120, 0.55);
+  --glow-b: rgba(255, 176, 92, 0.42);
+  --glow-c: rgba(120, 168, 255, 0.38);
+  --grid: rgba(255, 230, 236, 0.06);
+  --hover-ink: #2a121c;
 }
 
 [data-theme="light"] {
   color-scheme: light;
-  --page: #f4f0eb;
-  --ink: #1c1614;
-  --muted: #5c534c;
-  --line: rgba(28, 22, 20, 0.14);
-  --burgundy: #6e2430;
-  --burgundy-bright: #6e2430;
-  --card: #fffdfb;
-  --fill: #1c1614;
-  --fill-ink: #f4f0eb;
-  --dock: rgba(255, 253, 251, 0.9);
-  --hero-shade: rgba(244, 240, 235, 0.42);
+  --page: #fff5f2;
+  --ink: #241418;
+  --muted: #6d4e58;
+  --line: rgba(120, 40, 60, 0.16);
+  --burgundy: #c43355;
+  --burgundy-bright: #a61e40;
+  --card: rgba(255, 255, 255, 0.86);
+  --fill: #2a121c;
+  --fill-ink: #fff6f2;
+  --dock: rgba(255, 248, 246, 0.9);
+  --hero-shade: rgba(255, 245, 242, 0.5);
+  --glow-a: rgba(255, 120, 150, 0.34);
+  --glow-b: rgba(255, 186, 110, 0.32);
+  --glow-c: rgba(130, 160, 255, 0.28);
+  --grid: rgba(90, 30, 50, 0.06);
+  --hover-ink: #fff6f2;
 }
 
 @theme inline {
@@ -187,8 +197,73 @@ body {
 }
 
 .btn-fill:hover {
-  background: var(--burgundy-bright);
-  color: #f3f0ec;
+  background: var(--burgundy);
+  color: var(--hover-ink);
+}
+
+.bg-motion {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bg-grid {
+  position: absolute;
+  inset: -20%;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse at 50% 20%, #000 0%, transparent 72%);
+  animation: grid-drift 48s linear infinite;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(46px);
+  animation: float 22s ease-in-out infinite;
+}
+
+.orb-a {
+  top: 8vh;
+  left: -8vw;
+  width: 42vw;
+  height: 42vw;
+  background: var(--glow-a);
+}
+
+.orb-b {
+  top: 38vh;
+  right: -12vw;
+  width: 36vw;
+  height: 36vw;
+  background: var(--glow-b);
+  animation-duration: 28s;
+  animation-delay: -8s;
+}
+
+.orb-c {
+  bottom: -10vh;
+  left: 28vw;
+  width: 30vw;
+  height: 30vw;
+  background: var(--glow-c);
+  animation-duration: 24s;
+  animation-delay: -4s;
+}
+
+@keyframes float {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(6%, -8%, 0) scale(1.12); }
+  100% { transform: translate3d(-4%, 6%, 0) scale(0.94); }
+}
+
+@keyframes grid-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-72px, -72px, 0); }
 }
 
 .btn-line {
@@ -230,7 +305,9 @@ body {
   .reveal,
   .mark-orbit,
   .hero-frame img,
-  .ticker-track {
+  .ticker-track,
+  .orb,
+  .bg-grid {
     animation: none !important;
   }
 }

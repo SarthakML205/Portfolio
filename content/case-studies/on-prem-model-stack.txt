@@ -1,0 +1,19 @@
+slug: on-prem-model-stack
+title: AI model stack on your premises
+
+overview:
+Planned the GPU cluster for 13 enterprise AI use cases, then deployed chat, vision, speech-to-text and text-to-speech models on vLLM for 100+ concurrent users.
+
+metrics:
+13 | enterprise use cases sized
+300+ | concurrent users planned
+4×A100 | 80 GB cluster approved
+100+ | concurrent users served
+
+problem:
+Thirteen AI use cases, from chatbots to document reading, had to run on hardware the department owns. That meant estimating token load before buying GPUs, then fitting four different model types on them.
+
+built:
+Analysed token consumption for both LLM and VLM workloads across 13 use cases and 300+ concurrent users, with full hardware cost estimation, which secured approval for a 4×A100 80GB cluster.
+Deployed Qwen3-14B-AWQ (chat), Qwen2-VL-7B-Instruct (vision), Whisper Large-v3 (speech-to-text) and Indic-Parler-TTS (text-to-speech).
+Served through vLLM with horizontal scaling and network-level GPU routing to sustain 100+ concurrent users.

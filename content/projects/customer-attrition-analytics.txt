@@ -2,6 +2,9 @@ title: Customer Attrition Analytics
 slug: customer-attrition-analytics
 year: 2026
 role: Machine learning
+category: Applied ML
+subtitle: A churn pipeline whose champion score is visible, not just accurate
+context: Public research
 tags: scikit-learn, XGBoost, Streamlit
 github: https://github.com/SarthakML205/Customer-Attrition-Analytics
 video: https://raw.githubusercontent.com/SarthakML205/Customer-Attrition-Analytics/user/sarthak_p/data_models/assets/demo.mp4

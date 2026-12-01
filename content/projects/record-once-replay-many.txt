@@ -2,6 +2,10 @@ title: Record Once, Replay Many
 slug: record-once-replay-many
 year: 2026
 role: Agents
+category: Computer use
+index: 02
+subtitle: Discovery may call a model. Replay of the same task does not.
+context: Public research
 tags: Playwright, Computer use
 github: https://github.com/SarthakML205/record_once_replay_many
 video:

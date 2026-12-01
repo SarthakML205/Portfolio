@@ -1,5 +1,0 @@
-title: Legal PDFs turned into an index
-metric: Vision-language
-order: 50
-icon: /images/icon-eval.jpg
-body: A petition pipeline extracts legal components from unstructured PDFs, builds a clickable index, and shortens the first pass a reviewer has to make.

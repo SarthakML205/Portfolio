@@ -2,6 +2,10 @@ title: Stochastic Option Pricing Engine
 slug: quant-mc-engine
 year: 2026
 role: Quant research
+category: Quantitative research
+index: 03
+subtitle: Variance reduction for a European call, measured on the same contract
+context: Public research
 tags: PyTorch, Monte Carlo, Sobol
 github: https://github.com/SarthakML205/quant-mc-engine
 video:

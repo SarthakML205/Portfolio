@@ -1,0 +1,19 @@
+title: AI model stack on your premises
+slug: on-prem-model-stack
+year: 2025
+role: Infrastructure planning & deployment
+category: LLM inference
+index: 04
+subtitle: Chat, vision, speech and voice on our own GPUs
+context: Datasmith.ai · Government of Maharashtra
+live:
+liveLabel:
+tags: vLLM, CUDA, Qwen
+github:
+video:
+featured: no
+lane: shipped
+summary: Planned the GPU cluster for 13 enterprise AI use cases, then deployed chat, vision, speech-to-text and text-to-speech models on vLLM for 100+ concurrent users.
+order: 80
+stack: vLLM, CUDA, Qwen3-14B-AWQ, Qwen2-VL-7B, Whisper Large-v3, Indic-Parler-TTS, Docker, Linux
+image:

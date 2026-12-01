@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import { SkillBoard } from "@/components/SkillBoard"
 import { getProfile, getStory, listExperience } from "@/lib/text-content"
 
 export const metadata: Metadata = {
@@ -21,7 +22,6 @@ export default function AboutPage() {
   const profile = getProfile()
   const story = getStory()
   const experience = listExperience()
-  const skills = profile.skills.split(",").map((item) => item.trim()).filter(Boolean)
   const education = profile.education.split("\n").map((item) => item.trim()).filter(Boolean)
   const dossier = [
     ["Function", profile.role],
@@ -120,13 +120,7 @@ export default function AboutPage() {
 
         <section className="mt-14">
           <h2 className="text-xl tracking-tight">Skills</h2>
-          <ul className="mt-4 flex flex-wrap gap-2">
-            {skills.map((skill) => (
-              <li key={skill} className="rounded-full border border-line px-3 py-1 font-mono text-[11px] tracking-[0.08em] text-muted uppercase">
-                {skill}
-              </li>
-            ))}
-          </ul>
+          <SkillBoard dense />
         </section>
       </div>
     </main>

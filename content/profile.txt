@@ -9,7 +9,7 @@ linkedin: https://www.linkedin.com/in/sarthak-pandey-8222b424a/
 availability: Associate Gen AI Engineer at Datasmith AI
 headline: I build production generative AI systems, from retrieval and agent workflows to the interface a person can check.
 skills: Python, LangGraph, FastAPI, Docker, LLMs, VLMs, RAG, Qdrant
-focus: RAG, Agents, Evaluation, Quant
+focus: RAG, Agents, Inference, Evaluation, Quant
 education: B.Tech, Computer Science and Engineering, Parul University, 2024. CGPA 8.34.
 Minor in AI, IIT Ropar, January 2025 – April 2026.
 resume: https://drive.google.com/file/d/1AM6KeFGjQbBZUjEAYT1EImqEw9aqAuAt/view?usp=drivesdk

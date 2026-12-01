@@ -27,14 +27,21 @@ projects/
 
 case-studies/
   One file per write-up. The slug must match the project slug.
-  Fields: slug, title, problem, approach, outcome, highlights.
-  In highlights, one line is one point on the case study.
+  Fields: slug, title, overview, problem, built, metrics.
+  In built, one line is one step. The page numbers them.
+  In metrics, one line is "value | label".
+  approach and outcome still render if built is left blank.
   A project with no case study still has a page, using its summary.
 
-achievements/
-  One file per card on the home page.
-  Fields: title, metric, body, order, icon.
-  icon is a path such as /images/icon-rag.jpg.
+skills/
+  One file per group on the home page and About.
+  Fields: title, order, items.
+  items is a comma-separated list. A higher order appears first.
+
+lane: shipped
+  On a project file, lane: shipped puts the write-up in
+  "What I have shipped" on the home page.
+  featured: yes puts it in Work. Use one or the other.
 
 research/
   One file per note.

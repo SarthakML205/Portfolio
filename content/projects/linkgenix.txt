@@ -2,6 +2,9 @@ title: Linkgenix
 slug: linkgenix
 year: 2025
 role: Product engineering
+category: Product AI
+subtitle: A note or a PDF turned into a LinkedIn draft
+context: Independent
 tags: FastAPI, Gemini, Streamlit
 github: https://github.com/SarthakML205/Linkgenix
 video:

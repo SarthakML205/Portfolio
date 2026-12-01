@@ -1,0 +1,3 @@
+title: Backend
+order: 30
+items: FastAPI, Celery, Qdrant, Docker, Linux

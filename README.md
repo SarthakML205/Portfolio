@@ -1,6 +1,6 @@
 # Portfolio
 
-A portfolio for Sarthak Pandey. The home page is the profile and the achievements. Works lists the public systems. Light and dark mode sit in the bottom dock. The resume and video CV render on `/cv`, linked from About and Contact.
+A portfolio for Sarthak Pandey. The home page is the profile, the shipped systems, and the skill groups. Works lists the public systems as case studies. Light and dark mode sit in the bottom dock. The resume and video CV render on `/cv`, linked from About and Contact.
 
 ## Run locally
 
@@ -13,7 +13,7 @@ npm run dev
 
 Edit the text files in [`content/`](content/README.txt). A new `.txt` file in `experience`, `projects`, `case-studies`, or `research` shows up on the site without a layout change. The format is written in `content/README.txt`.
 
-- `featured: yes` on a project puts it on the home page.
+- `lane: shipped` puts a project in What I have shipped. `featured: yes` puts it in Work.
 - `video:` is a direct mp4 link. Leave it blank when there is no demo.
 - A case study uses the same `slug` as its project.
 - A research note with `status: coming-soon` stays on the list and does not open. `status: published` opens a page.

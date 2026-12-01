@@ -2,6 +2,10 @@ title: Neuro-Sequence Benchmarking
 slug: neuro-sequence-benchmarking
 year: 2026
 role: Research and engineering
+category: Sequence models
+index: 04
+subtitle: RNN, LSTM, GRU, and Bi-LSTM on the same reviews, with no pretrained embeddings
+context: Public research
 tags: PyTorch, RNN, Streamlit
 github: https://github.com/SarthakML205/Neuro-Sequence-Benchmarking
 video: https://raw.githubusercontent.com/SarthakML205/Neuro-Sequence-Benchmarking/main/Demo/demo.mp4

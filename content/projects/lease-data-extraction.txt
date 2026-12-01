@@ -1,0 +1,19 @@
+title: Lease Data Extraction
+slug: lease-data-extraction
+year: 2025
+role: AI engineer
+category: Document AI
+index: 05
+subtitle: Structured data from 6000+ legacy PDFs, with sources
+context: Datasmith.ai
+live:
+liveLabel:
+tags: Python, Document AI, Celery
+github:
+video:
+featured: no
+lane: shipped
+summary: Automated extraction from thousands of large lease PDFs, including handwritten legacy script, where every extracted value links back to its paragraph and page.
+order: 70
+stack: Python, Document AI, LLM extraction, Celery
+image:

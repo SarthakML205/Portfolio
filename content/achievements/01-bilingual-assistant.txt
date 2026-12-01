@@ -1,5 +1,0 @@
-title: A bilingual assistant in production
-metric: Marathi + English
-order: 60
-icon: /images/icon-rag.jpg
-body: MHADA Saathi answers lottery and NOC status with dual-embedding retrieval in Qdrant, a LangGraph router, and open-source Qwen models on FastAPI.

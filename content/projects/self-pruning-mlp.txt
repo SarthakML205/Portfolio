@@ -2,6 +2,9 @@ title: Self-Pruning MLP
 slug: self-pruning-mlp
 year: 2026
 role: Platform engineering
+category: Platform
+subtitle: A training stack in NumPy, with a network that prunes itself
+context: Public research
 tags: NumPy, Autodiff, Pruning
 github: https://github.com/SarthakML205/Self_Pruning_MLP
 video:
