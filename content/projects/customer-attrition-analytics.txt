@@ -1,0 +1,11 @@
+title: Customer Attrition Analytics
+slug: customer-attrition-analytics
+year: 2026
+role: Machine learning
+tags: scikit-learn, XGBoost, Streamlit
+github: https://github.com/SarthakML205/Customer-Attrition-Analytics
+video: https://raw.githubusercontent.com/SarthakML205/Customer-Attrition-Analytics/user/sarthak_p/data_models/assets/demo.mp4
+featured: yes
+order: 80
+stack: scikit-learn, XGBoost, Streamlit
+summary: An end-to-end churn pipeline on telecom customers. The champion model flags 78.3 percent of held-out leavers, with a Streamlit suite for risk scores and a model leaderboard.

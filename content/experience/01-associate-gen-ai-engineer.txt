@@ -1,0 +1,16 @@
+title: Associate Gen AI Engineer
+company: Datasmith AI Pvt.
+dates: July 2025 — Present
+location: Pune, Maharashtra
+order: 20
+summary: Production generative systems for civic and legal document work.
+
+bullets:
+MHADA Saathi
+- Built a Marathi and English assistant with a dual-embedding RAG architecture and Qdrant search.
+- Led a LangGraph workflow with function calling for query routing and intent detection.
+- Shipped a multilingual chat for live lottery and NOC status on FastAPI and open-source Qwen models.
+Petition management
+- Turned unstructured legal PDFs into searchable, structured records.
+- Led an AI case summarizer that cut the manual effort of a first legal review.
+- Built a vision-language pipeline that extracts legal components and creates a clickable index.

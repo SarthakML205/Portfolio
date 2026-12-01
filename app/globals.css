@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+:root {
+  --page: #0a0a0a;
+  --ink: #f3f0ec;
+  --muted: #9c9690;
+  --line: rgba(255, 255, 255, 0.1);
+  --burgundy: #8d3344;
+  --burgundy-bright: #d7a8b0;
+  --card: #111111;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-burgundy: var(--burgundy);
+  --color-burgundy-bright: var(--burgundy-bright);
+  --color-card: var(--card);
+  --font-sans: var(--font-source-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  min-height: 100%;
+  background: var(--page);
+  color: var(--ink);
+}
+
+::selection {
+  background: var(--burgundy);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--burgundy-bright);
+  outline-offset: 3px;
+}
+
+.mark {
+  position: relative;
+  width: min(92vw, 520px);
+  height: 230px;
+  margin-inline: auto;
+}
+
+.mark-field {
+  position: absolute;
+  inset: -20px 0 auto;
+  height: 280px;
+  background-image: radial-gradient(circle, rgba(215, 168, 176, 0.95) 1px, transparent 1.25px);
+  background-size: 12px 12px;
+  mask-image: radial-gradient(ellipse at 50% 62%, #000 0 34%, transparent 70%);
+}
+
+.mark-orbit {
+  position: absolute;
+  top: 58px;
+  left: 50%;
+  width: min(78vw, 360px);
+  height: 150px;
+  border: 1px dashed rgba(215, 168, 176, 0.45);
+  border-radius: 50%;
+  transform: translateX(-50%);
+  animation: spin 28s linear infinite;
+}
+
+.card-field {
+  background-image: radial-gradient(circle, rgba(215, 168, 176, 0.85) 1.1px, transparent 1.35px);
+  background-size: 14px 14px;
+  mask-image: radial-gradient(ellipse at 50% 42%, #000 0 42%, transparent 80%);
+}
+
+.mark-sat {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--ink);
+  box-shadow: 0 0 12px var(--burgundy-bright);
+}
+
+@keyframes spin {
+  to {
+    transform: translateX(-50%) rotate(360deg);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-rise {
+  animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .hero-rise,
+  .reveal,
+  .mark-orbit {
+    animation: none !important;
+  }
+}

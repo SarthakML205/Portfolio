@@ -1,0 +1,12 @@
+title: Gen AI Intern
+company: Datasmith AI Pvt.
+dates: January 2025 — July 2025
+location: Pune, Maharashtra
+order: 10
+summary: Genesis Genie, a guided assistant over Mitsubishi Genesis manuals.
+
+bullets:
+Genesis Genie
+- Turned static instruction manuals into a sequential next-step troubleshooting flow.
+- Led a dual-chatbot system on Google Gemini, separating product questions from newsletter and whitepaper retrieval.
+- Built a React interface that rendered the relevant image next to a RAG instruction.

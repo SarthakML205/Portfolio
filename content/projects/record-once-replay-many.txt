@@ -1,0 +1,11 @@
+title: Record Once, Replay Many
+slug: record-once-replay-many
+year: 2026
+role: Agents
+tags: Playwright, Computer use
+github: https://github.com/SarthakML205/record_once_replay_many
+video:
+featured: no
+order: 25
+stack: Python, Playwright, React
+summary: A computer-use layer for back-office screens that have no API. Discovery may call a model. Replay of the same task does not.
