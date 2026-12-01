@@ -1,13 +1,34 @@
 @import "tailwindcss";
 
-:root {
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
   --page: #0a0a0a;
   --ink: #f3f0ec;
   --muted: #9c9690;
-  --line: rgba(255, 255, 255, 0.1);
+  --line: rgba(255, 255, 255, 0.12);
   --burgundy: #8d3344;
   --burgundy-bright: #d7a8b0;
-  --card: #111111;
+  --card: #141414;
+  --fill: #f3f0ec;
+  --fill-ink: #121212;
+  --dock: rgba(12, 12, 12, 0.82);
+  --hero-shade: rgba(10, 10, 10, 0.55);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --page: #f4f0eb;
+  --ink: #1c1614;
+  --muted: #5c534c;
+  --line: rgba(28, 22, 20, 0.14);
+  --burgundy: #6e2430;
+  --burgundy-bright: #6e2430;
+  --card: #fffdfb;
+  --fill: #1c1614;
+  --fill-ink: #f4f0eb;
+  --dock: rgba(255, 253, 251, 0.9);
+  --hero-shade: rgba(244, 240, 235, 0.42);
 }
 
 @theme inline {
@@ -18,6 +39,9 @@
   --color-burgundy: var(--burgundy);
   --color-burgundy-bright: var(--burgundy-bright);
   --color-card: var(--card);
+  --color-fill: var(--fill);
+  --color-fill-ink: var(--fill-ink);
+  --color-dock: var(--dock);
   --font-sans: var(--font-source-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 }
@@ -108,6 +132,76 @@ body {
   animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.hero-frame {
+  position: relative;
+  overflow: hidden;
+  min-height: 78vh;
+  border-bottom: 1px solid var(--line);
+}
+
+.hero-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: drift 22s ease-in-out infinite alternate;
+}
+
+.hero-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, var(--page) 0%, var(--hero-shade) 46%, transparent 100%),
+    linear-gradient(to top, var(--page), transparent 42%);
+}
+
+.ticker {
+  overflow: hidden;
+  border-block: 1px solid var(--line);
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ticker 32s linear infinite;
+}
+
+@keyframes drift {
+  from { transform: scale(1.04); }
+  to { transform: scale(1.1) translate3d(-1.5%, -1%, 0); }
+}
+
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.btn-fill {
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--fill-ink);
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.btn-fill:hover {
+  background: var(--burgundy-bright);
+  color: #f3f0ec;
+}
+
+.btn-line {
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+}
+
+.btn-line:hover {
+  border-color: var(--burgundy-bright);
+}
+
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .reveal {
@@ -134,7 +228,9 @@ body {
 
   .hero-rise,
   .reveal,
-  .mark-orbit {
+  .mark-orbit,
+  .hero-frame img,
+  .ticker-track {
     animation: none !important;
   }
 }

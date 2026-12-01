@@ -12,3 +12,8 @@ skills: Python, LangGraph, FastAPI, Docker, LLMs, VLMs, RAG, Qdrant
 focus: RAG, Agents, Evaluation, Quant
 education: B.Tech, Computer Science and Engineering, Parul University, 2024. CGPA 8.34.
 Minor in AI, IIT Ropar, January 2025 – April 2026.
+resume: https://drive.google.com/file/d/1AM6KeFGjQbBZUjEAYT1EImqEw9aqAuAt/view?usp=drivesdk
+videoCv: https://drive.google.com/file/d/1fc1ac8Vu5FdBerckILkP2JS8qK7m3UUr/view?usp=sharing
+production: Python, LangGraph, FastAPI, Docker, Qdrant, Qwen
+research: PyTorch, Evaluation, Monte Carlo, PPO, SAC
+interface: Streamlit, React, Playwright

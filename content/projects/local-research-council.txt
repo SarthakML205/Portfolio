@@ -6,6 +6,7 @@ tags: On-device, Agents, Qdrant
 github: https://github.com/SarthakML205/Local_Research_Council
 video:
 featured: yes
-order: 60
+order: 50
+image: /images/project-local-research.jpg
 stack: Python, MLX, Qdrant, Ollama
 summary: An offline research copilot. It searches arXiv, embeds papers on device, and runs a partitioned multi-agent debate with no cloud inference.

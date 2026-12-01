@@ -18,9 +18,10 @@ const PROJECT_KEYS = new Set([
   "summary",
   "order",
   "stack",
+  "image",
 ])
 
-const STUDY_KEYS = new Set(["title", "slug", "problem", "approach", "outcome", "order"])
+const STUDY_KEYS = new Set(["title", "slug", "problem", "approach", "outcome", "highlights", "order"])
 
 const EXPERIENCE_KEYS = new Set([
   "title",
@@ -33,6 +34,8 @@ const EXPERIENCE_KEYS = new Set([
 ])
 
 const RESEARCH_KEYS = new Set(["title", "slug", "status", "summary", "order", "body"])
+
+const ACHIEVEMENT_KEYS = new Set(["title", "metric", "body", "order", "icon"])
 
 const PROFILE_KEYS = new Set([
   "name",
@@ -48,6 +51,11 @@ const PROFILE_KEYS = new Set([
   "skills",
   "focus",
   "education",
+  "resume",
+  "videoCv",
+  "production",
+  "research",
+  "interface",
 ])
 
 const STORY_KEYS = new Set([
@@ -63,6 +71,7 @@ function allowedKeys(folder: string): Set<string> {
   if (folder === "case-studies") return STUDY_KEYS
   if (folder === "experience") return EXPERIENCE_KEYS
   if (folder === "research") return RESEARCH_KEYS
+  if (folder === "achievements") return ACHIEVEMENT_KEYS
   return new Set()
 }
 
@@ -142,6 +151,7 @@ export type Project = {
   featured: boolean
   summary: string
   stack: string
+  image: string
   order: number
 }
 
@@ -160,6 +170,7 @@ export function listProjects(): Project[] {
     featured: /^(yes|true|1)$/i.test(doc.fields.featured || ""),
     summary: doc.fields.summary || "",
     stack: doc.fields.stack || "",
+    image: doc.fields.image || "",
     order: Number(doc.fields.order || 0),
   }))
 }
@@ -175,6 +186,7 @@ export type CaseStudy = {
   problem: string
   approach: string
   outcome: string
+  highlights: string[]
 }
 
 export function listCaseStudies(): CaseStudy[] {
@@ -184,6 +196,7 @@ export function listCaseStudies(): CaseStudy[] {
     problem: doc.fields.problem || "",
     approach: doc.fields.approach || "",
     outcome: doc.fields.outcome || "",
+    highlights: (doc.fields.highlights || "").split("\n").map((line) => line.trim()).filter(Boolean),
   }))
 }
 
@@ -202,11 +215,37 @@ export function getCaseStudy(slug: string): (Project & CaseStudy) | undefined {
     featured: project?.featured || false,
     summary: project?.summary || "",
     stack: project?.stack || "",
+    image: project?.image || "",
     order: project?.order || 0,
     problem: study?.problem || "",
     approach: study?.approach || "",
     outcome: study?.outcome || "",
+    highlights: study?.highlights || [],
   }
+}
+
+export function drivePreviewUrl(url: string) {
+  const match = /\/file\/d\/([^/?]+)/.exec(url)
+  if (!match) return url
+  return `https://drive.google.com/file/d/${match[1]}/preview`
+}
+
+export type Achievement = {
+  title: string
+  metric: string
+  body: string
+  icon: string
+  order: number
+}
+
+export function listAchievements(): Achievement[] {
+  return byOrder(readFolder("achievements")).map((doc) => ({
+    title: doc.fields.title || "",
+    metric: doc.fields.metric || "",
+    body: doc.fields.body || "",
+    icon: doc.fields.icon || "",
+    order: Number(doc.fields.order || 0),
+  }))
 }
 
 export function projectSlugs(): string[] {

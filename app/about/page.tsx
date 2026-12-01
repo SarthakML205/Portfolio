@@ -37,7 +37,7 @@ export default function AboutPage() {
       </Link>
       <div className="mx-auto mt-8 max-w-xl">
         <h1 className="text-2xl tracking-tight">About</h1>
-        <dl className="mt-8 divide-y divide-white/10 border-y border-white/10">
+        <dl className="mt-8 divide-y divide-line border-y border-line">
           {dossier.map(([label, value]) => (
             <div key={label} className="grid grid-cols-[8rem_1fr] gap-3 py-3 text-sm">
               <dt className="font-mono text-[10px] tracking-[0.16em] text-burgundy-bright uppercase">{label}</dt>
@@ -47,6 +47,27 @@ export default function AboutPage() {
         </dl>
 
         <p className="mt-8 text-sm leading-relaxed text-ink">{story.lede}</p>
+
+        <section className="mt-10 rounded-2xl border border-line bg-card p-5">
+          <h2 className="font-mono text-[11px] tracking-[0.16em] text-burgundy-bright uppercase">Documents</h2>
+          <p className="mt-3 text-sm leading-relaxed text-muted">
+            The resume and the video introduction render on their own page.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Link href="/cv#resume" className="btn-fill">
+              Resume
+            </Link>
+            <Link href="/cv#video" className="btn-line">
+              Video CV
+            </Link>
+            <a href={profile.linkedin} className="btn-line" rel="noreferrer" target="_blank">
+              LinkedIn
+            </a>
+            <a href={profile.github} className="btn-line" rel="noreferrer" target="_blank">
+              GitHub
+            </a>
+          </div>
+        </section>
 
         <div className="mt-10 space-y-10">
           {story.sections.map((section, index) => (
@@ -101,7 +122,7 @@ export default function AboutPage() {
           <h2 className="text-xl tracking-tight">Skills</h2>
           <ul className="mt-4 flex flex-wrap gap-2">
             {skills.map((skill) => (
-              <li key={skill} className="rounded-full border border-white/10 px-3 py-1 font-mono text-[11px] tracking-[0.08em] text-muted uppercase">
+              <li key={skill} className="rounded-full border border-line px-3 py-1 font-mono text-[11px] tracking-[0.08em] text-muted uppercase">
                 {skill}
               </li>
             ))}

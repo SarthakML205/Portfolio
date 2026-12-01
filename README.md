@@ -1,6 +1,6 @@
 # Portfolio
 
-A dark, multi-page site for Sarthak Pandey. The layout is a quiet works index: a mark and name, then project cards, with About, Research, and Contact on a bottom dock.
+A portfolio for Sarthak Pandey. The home page is the profile and the achievements. Works lists the public systems. Light and dark mode sit in the bottom dock. The resume and video CV render on `/cv`, linked from About and Contact.
 
 ## Run locally
 

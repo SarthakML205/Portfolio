@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { ThemeToggle } from "@/components/ThemeToggle"
 
 const links = [
   { href: "/projects", label: "Works" },
@@ -25,7 +26,7 @@ export function Dock() {
       aria-label="Primary"
       className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2"
     >
-      <ul className="flex items-center gap-1 rounded-full border border-white/10 bg-black/75 px-2 py-1.5 shadow-[0_10px_40px_rgba(0,0,0,0.45)] backdrop-blur-md">
+      <ul className="flex max-w-[calc(100vw-1rem)] items-center gap-0.5 rounded-full border border-line bg-dock px-1 py-1 shadow-[0_10px_40px_rgba(0,0,0,0.28)] backdrop-blur-md sm:gap-1 sm:px-2 sm:py-1.5">
         {links.map((link) => {
           const active = isActive(pathname, link.href)
           return (
@@ -35,8 +36,8 @@ export function Dock() {
                 aria-current={active ? "page" : undefined}
                 className={
                   active
-                    ? "flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-sm text-ink"
-                    : "flex items-center gap-2 rounded-full px-3 py-1.5 text-sm text-muted hover:text-ink"
+                    ? "flex items-center gap-1.5 rounded-full bg-fill/10 px-2 py-1 text-[12px] text-ink sm:px-3 sm:py-1.5 sm:text-sm"
+                    : "flex items-center gap-1.5 rounded-full px-2 py-1 text-[12px] text-muted hover:text-ink sm:px-3 sm:py-1.5 sm:text-sm"
                 }
               >
                 {active ? (
@@ -47,6 +48,9 @@ export function Dock() {
             </li>
           )
         })}
+        <li className="border-l border-line pl-1">
+          <ThemeToggle />
+        </li>
       </ul>
     </nav>
   )

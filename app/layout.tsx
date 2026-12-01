@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { IBM_Plex_Mono, Source_Sans_3 } from "next/font/google"
+import Script from "next/script"
 import { Dock } from "@/components/Dock"
 import { PageTransition } from "@/components/PageTransition"
 import { getProfile } from "@/lib/text-content"
@@ -39,8 +40,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   const profile = getProfile()
 
   return (
-    <html lang="en" className={`${sourceSans.variable} ${plexMono.variable} h-full antialiased`}>
+    <html lang="en" data-theme="dark" suppressHydrationWarning className={`${sourceSans.variable} ${plexMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-page font-sans text-ink">
+        <Script id="theme-init" strategy="beforeInteractive">
+          {`(function(){try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}})();`}
+        </Script>
         <a
           href="#content"
           className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:bg-card focus:px-3 focus:py-2"

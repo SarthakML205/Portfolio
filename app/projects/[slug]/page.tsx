@@ -1,8 +1,9 @@
 import type { Metadata } from "next"
+import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
-import { getCaseStudy, listProjects, projectSlugs } from "@/lib/text-content"
+import { getCaseStudy, listFeaturedProjects, projectSlugs } from "@/lib/text-content"
 
 type ProjectPageProps = {
   params: Promise<{ slug: string }>
@@ -43,7 +44,7 @@ async function ProjectArticle({ params }: ProjectPageProps) {
   const study = getCaseStudy(slug)
   if (!study) notFound()
 
-  const others = listProjects().filter((project) => project.slug !== slug).slice(0, 3)
+  const others = listFeaturedProjects().filter((project) => project.slug !== slug).slice(0, 3)
   const sections = [
     { title: "Problem", text: study.problem },
     { title: "Approach", text: study.approach },
@@ -56,11 +57,30 @@ async function ProjectArticle({ params }: ProjectPageProps) {
         ← Back
       </Link>
       <article className="mx-auto mt-8 max-w-3xl">
-        <p className="font-mono text-[11px] tracking-[0.18em] text-burgundy-bright uppercase">{study.year}</p>
+        {study.image ? (
+          <Image
+            src={study.image}
+            alt=""
+            width={1600}
+            height={800}
+            className="mt-6 aspect-[16/8] w-full rounded-2xl border border-line object-cover"
+          />
+        ) : null}
+        <p className="mt-6 font-mono text-[11px] tracking-[0.18em] text-burgundy-bright uppercase">{study.year}</p>
         <h1 className="mt-3 text-3xl tracking-tight md:text-4xl">{study.title}</h1>
         {study.summary ? <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted">{study.summary}</p> : null}
 
-        <dl className="mt-8 grid gap-4 border-y border-white/10 py-5 sm:grid-cols-2">
+        {study.highlights.length > 0 ? (
+          <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+            {study.highlights.map((item) => (
+              <li key={item} className="rounded-xl border border-line bg-card px-4 py-3 text-sm leading-relaxed">
+                {item.replace(/^- /, "")}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
+        <dl className="mt-8 grid gap-4 border-y border-line py-5 sm:grid-cols-2">
           {study.role ? (
             <div>
               <dt className="font-mono text-[10px] tracking-[0.16em] text-muted uppercase">Role</dt>
@@ -93,7 +113,7 @@ async function ProjectArticle({ params }: ProjectPageProps) {
 
         {study.video ? (
           <video
-            className="mt-8 w-full rounded-2xl border border-white/10 bg-black"
+            className="mt-8 w-full rounded-2xl border border-line bg-black"
             controls
             playsInline
             preload="metadata"
@@ -113,12 +133,12 @@ async function ProjectArticle({ params }: ProjectPageProps) {
         </div>
 
         {others.length > 0 ? (
-          <section className="mt-14 border-t border-white/10 pt-6">
+          <section className="mt-14 border-t border-line pt-6">
             <h2 className="font-mono text-[11px] tracking-[0.16em] text-muted uppercase">More work</h2>
             <ul className="mt-4 grid gap-3 sm:grid-cols-3">
               {others.map((project) => (
                 <li key={project.slug}>
-                  <Link href={`/projects/${project.slug}`} className="block rounded-xl border border-white/10 p-4 hover:border-burgundy-bright">
+                  <Link href={`/projects/${project.slug}`} className="block rounded-xl border border-line p-4 hover:border-burgundy-bright">
                     <p className="text-sm">{project.title}</p>
                     <p className="mt-2 font-mono text-[10px] tracking-[0.14em] text-muted uppercase">
                       {project.tags.slice(0, 2).join(" · ")}

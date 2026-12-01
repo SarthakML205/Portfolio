@@ -15,7 +15,7 @@ export function ContactForm({ email }: { email: string }) {
   }
 
   const fieldClass =
-    "w-full rounded-xl border border-white/10 bg-black px-3 py-2.5 text-sm text-ink"
+    "w-full rounded-xl border border-line bg-page px-3 py-2.5 text-sm text-ink"
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
@@ -59,7 +59,7 @@ export function ContactForm({ email }: { email: string }) {
       <div>
         <button
           type="submit"
-          className="rounded-full bg-white px-4 py-2 text-sm font-medium text-black hover:bg-burgundy-bright"
+          className="btn-fill"
         >
           Compose email
         </button>

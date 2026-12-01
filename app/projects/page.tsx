@@ -1,15 +1,15 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { ProjectCard } from "@/components/ProjectCard"
-import { listProjects } from "@/lib/text-content"
+import { listFeaturedProjects } from "@/lib/text-content"
 
 export const metadata: Metadata = {
   title: "Works",
-  description: "Projects from GitHub, with case studies and demos where a video exists.",
+  description: "Five public systems, written as case studies.",
 }
 
 export default function ProjectsPage() {
-  const projects = listProjects()
+  const projects = listFeaturedProjects()
 
   return (
     <main id="content" className="px-6 pt-8">
@@ -18,7 +18,7 @@ export default function ProjectsPage() {
       </Link>
       <h1 className="mt-8 text-2xl tracking-tight">Works</h1>
       <p className="mt-3 max-w-md text-sm leading-relaxed text-muted">
-        Public repositories, written up as case studies. A card with a demo button has a video in the repo.
+        Five systems from the public bench. Each card opens a full write-up. A demo button means the repository includes a video.
       </p>
       <div className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {projects.map((project) => (

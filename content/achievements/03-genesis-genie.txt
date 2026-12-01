@@ -1,0 +1,5 @@
+title: Manuals that walk the next step
+metric: Genesis Genie
+order: 40
+icon: /images/icon-agents.jpg
+body: Static Mitsubishi Genesis manuals became a guided troubleshooting flow. Two Gemini chats split product questions from document retrieval, and the interface shows the relevant figure beside the instruction.

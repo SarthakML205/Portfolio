@@ -6,6 +6,7 @@ tags: PyTorch, Monte Carlo, Sobol
 github: https://github.com/SarthakML205/quant-mc-engine
 video:
 featured: yes
-order: 70
+order: 30
+image: /images/project-quant.jpg
 stack: PyTorch, Streamlit
 summary: A Monte Carlo engine in PyTorch for pricing derivatives. Sobol sampling and variance reduction cut the paths needed for 0.1 percent precision by about 100x against a brute-force baseline.

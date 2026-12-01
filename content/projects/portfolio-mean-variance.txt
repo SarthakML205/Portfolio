@@ -5,7 +5,7 @@ role: Quant engineering
 tags: Portfolio theory, Streamlit
 github: https://github.com/SarthakML205/Portfolio_Mean_Variance_Optimization
 video: https://raw.githubusercontent.com/SarthakML205/Portfolio_Mean_Variance_Optimization/main/Demo/demo.mp4
-featured: yes
+featured: no
 order: 50
 stack: Python, Streamlit
 summary: A Markowitz pipeline and dashboard. It optimizes a multi-asset book from the covariance of returns, and the demo walks the lab tab by tab.
