@@ -16,12 +16,12 @@ const ORIGIN_X = 400
 const ORIGIN_Y = 214
 
 const WORDS = [
-  { text: "query", spoke: 2 },
-  { text: "context", spoke: 8 },
-  { text: "token", spoke: 13 },
-  { text: "embed", spoke: 18 },
-  { text: "retrieve", spoke: 22 },
-  { text: "answer", spoke: 26 },
+  { text: "hello", spoke: 2 },
+  { text: "help", spoke: 8 },
+  { text: "where", spoke: 13 },
+  { text: "how", spoke: 18 },
+  { text: "please", spoke: 22 },
+  { text: "thanks", spoke: 26 },
 ]
 
 function round(value: number) {
@@ -87,13 +87,41 @@ const MOUTH = project(0, 0, surface(1).depth)
 const BOX = { x: round(MOUTH.x - 86), y: round(MOUTH.y + 6), w: 172, h: 62 }
 
 function wordPose(spoke: number, progress: number) {
-  const { radius, depth } = surface(Math.min(progress, 0.6))
-  const point = project(radius, (Math.PI * 2 * spoke) / SPOKES, depth)
+  const angle = (Math.PI * 2 * spoke) / SPOKES
+  const bowlEnd = 0.7
+  const tubeEnd = 0.9
+  if (progress <= bowlEnd) {
+    const along = (progress / bowlEnd) * 0.62
+    const { radius, depth } = surface(along)
+    const point = project(radius, angle, depth)
+    return {
+      x: point.x,
+      y: point.y,
+      size: 13 + radius * 4,
+      opacity: progress < 0.04 ? progress / 0.04 : 1,
+    }
+  }
+  if (progress <= tubeEnd) {
+    const local = (progress - bowlEnd) / (tubeEnd - bowlEnd)
+    const along = 0.62 + local * 0.38
+    const { depth } = surface(along)
+    const radius = THROAT * (1 - local * 0.82)
+    const point = project(radius, angle, depth)
+    return {
+      x: point.x,
+      y: point.y,
+      size: 13 - local * 2,
+      opacity: 1,
+    }
+  }
+  const local = (progress - tubeEnd) / (1 - tubeEnd)
+  const mouth = project(THROAT * 0.18, angle, surface(1).depth)
+  const into = Math.min(local, 1)
   return {
-    x: point.x,
-    y: point.y,
-    size: 9 + radius * 8,
-    opacity: progress < 0.05 || progress > 0.56 ? 0 : 0.7 + radius * 0.3,
+    x: mouth.x + (BOX.x + BOX.w / 2 - mouth.x) * into,
+    y: mouth.y + (BOX.y + 8 - mouth.y) * into,
+    size: 12 - into * 2,
+    opacity: into < 0.15 ? 1 : Math.max(0, 1 - (into - 0.15) / 0.45),
   }
 }
 
@@ -113,7 +141,7 @@ export function GravityWell() {
     }
 
     if (reduced) {
-      WORDS.forEach((_, index) => place(index, 0.12 + (index % 3) * 0.18))
+      WORDS.forEach((_, index) => place(index, 0.16 + index * 0.13))
       return
     }
 
@@ -122,8 +150,14 @@ export function GravityWell() {
 
     function tick(now: number) {
       WORDS.forEach((_, index) => {
-        const cycle = ((now - started) / 7000 + index / WORDS.length) % 1
-        place(index, cycle ** 1.15)
+        const cycle = ((now - started) / 9000 + index / WORDS.length) % 1
+        const fall =
+          cycle < 0.42
+            ? 0.7 * (cycle / 0.42) ** 2
+            : cycle < 0.78
+              ? 0.7 + ((cycle - 0.42) / 0.36) * 0.2
+              : 0.9 + ((cycle - 0.78) / 0.22) * 0.1
+        place(index, fall)
       })
       frame = requestAnimationFrame(tick)
     }
@@ -168,27 +202,6 @@ export function GravityWell() {
           strokeWidth="1.05"
         />
       ))}
-      {WORDS.map((word, index) => {
-        const pose = wordPose(word.spoke, 0.08 + index * 0.08)
-        return (
-          <text
-            key={word.text}
-            ref={(node) => {
-              words.current[index] = node
-            }}
-            x={round(pose.x)}
-            y={round(pose.y)}
-            textAnchor="middle"
-            dominantBaseline="middle"
-            fill="var(--shape)"
-            fontSize={round(pose.size)}
-            opacity={round(pose.opacity)}
-            style={{ fontFamily: "var(--font-mono), ui-monospace, monospace" }}
-          >
-            {word.text}
-          </text>
-        )
-      })}
       <rect x={BOX.x + 6} y={BOX.y + 7} width={BOX.w} height={BOX.h} rx="12" fill="var(--well)" />
       <rect
         x={BOX.x}
@@ -220,6 +233,27 @@ export function GravityWell() {
       >
         Qwen3-14B
       </text>
+      {WORDS.map((word, index) => {
+        const pose = wordPose(word.spoke, 0.08 + index * 0.08)
+        return (
+          <text
+            key={word.text}
+            ref={(node) => {
+              words.current[index] = node
+            }}
+            x={round(pose.x)}
+            y={round(pose.y)}
+            textAnchor="middle"
+            dominantBaseline="middle"
+            fill="var(--ink)"
+            fontSize={round(pose.size)}
+            opacity={round(pose.opacity)}
+            style={{ fontFamily: "var(--font-mono), ui-monospace, monospace" }}
+          >
+            {word.text}
+          </text>
+        )
+      })}
     </svg>
   )
 }
