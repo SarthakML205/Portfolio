@@ -1,6 +1,8 @@
 import Link from "next/link"
 import { CardRail } from "@/components/CardRail"
 import { GravityWell } from "@/components/GravityWell"
+import { LayerPulse } from "@/components/LayerPulse"
+import { RetrievalField } from "@/components/RetrievalField"
 import { SkillBoard } from "@/components/SkillBoard"
 import { WorkCard } from "@/components/WorkCard"
 import {
@@ -131,7 +133,20 @@ export default function HomePage() {
       </section>
 
       <section className="mx-auto max-w-6xl py-8">
-        <CardRail label="selected work" kicker="01 / Selected work" title="Shipped for people who rely on it.">
+        <div className="grid items-center gap-6 lg:grid-cols-[1.05fr_0.95fr]">
+          <div>
+            <p className="font-mono text-[11px] tracking-[0.16em] text-burgundy-bright uppercase">01 / Selected work</p>
+            <h2 className="mt-2 text-2xl tracking-tight">Shipped for people who rely on it.</h2>
+            <p className="mt-3 max-w-md text-sm leading-relaxed text-muted">
+              Retrieval. One question draws the nearest sources in. The rest of the index stays put.
+            </p>
+          </div>
+          <div className="relative aspect-[16/10] overflow-hidden rounded-3xl border border-line bg-page">
+            <RetrievalField />
+          </div>
+        </div>
+        <div className="mt-6">
+        <CardRail label="selected work">
             {shipped.map((piece, index) => (
               <WorkCard
                 key={piece.slug}
@@ -144,6 +159,7 @@ export default function HomePage() {
               />
             ))}
           </CardRail>
+        </div>
       </section>
 
       <section id="work" className="mx-auto max-w-6xl py-8">
@@ -205,8 +221,18 @@ export default function HomePage() {
       </section>
 
       <section id="skills" className="mx-auto max-w-6xl py-8">
-        <p className="font-mono text-[11px] tracking-[0.16em] text-burgundy-bright uppercase">04 / Skills</p>
-        <h2 className="mt-2 text-2xl tracking-tight">The stack I reach for</h2>
+        <div className="grid items-center gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+          <div className="relative order-2 aspect-[16/10] overflow-hidden rounded-3xl border border-line bg-page lg:order-1">
+            <LayerPulse />
+          </div>
+          <div className="order-1 lg:order-2">
+            <p className="font-mono text-[11px] tracking-[0.16em] text-burgundy-bright uppercase">04 / Skills</p>
+            <h2 className="mt-2 text-2xl tracking-tight">The stack I reach for</h2>
+            <p className="mt-3 max-w-md text-sm leading-relaxed text-muted">
+              Inference. A request passes down the layers, from the model to the service around it.
+            </p>
+          </div>
+        </div>
         <SkillBoard />
       </section>
 
