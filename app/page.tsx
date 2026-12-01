@@ -138,7 +138,7 @@ export default function HomePage() {
             <p className="font-mono text-[11px] tracking-[0.16em] text-burgundy-bright uppercase">01 / Selected work</p>
             <h2 className="mt-2 text-2xl tracking-tight">Shipped for people who rely on it.</h2>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-muted">
-              Retrieval. One question draws the nearest sources in. The rest of the index stays put.
+              A mind map of the work. Sources, tools, and the links between them.
             </p>
           </div>
           <div className="relative aspect-[16/10] overflow-hidden rounded-3xl border border-line bg-page">
@@ -229,7 +229,7 @@ export default function HomePage() {
             <p className="font-mono text-[11px] tracking-[0.16em] text-burgundy-bright uppercase">04 / Skills</p>
             <h2 className="mt-2 text-2xl tracking-tight">The stack I reach for</h2>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-muted">
-              Inference. A request passes down the layers, from the model to the service around it.
+              The inference stack. A prompt enters the API and tokens leave the GPU.
             </p>
           </div>
         </div>

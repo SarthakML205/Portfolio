@@ -3,50 +3,56 @@
 import { useEffect, useRef } from "react"
 import { useReducedMotion } from "@/components/useReducedMotion"
 
+const X = 78
+const W = 484
+const H = 52
 const LAYERS = [
-  { y: 78, rx: 168, ry: 26 },
-  { y: 148, rx: 196, ry: 30 },
-  { y: 220, rx: 214, ry: 34 },
-  { y: 292, rx: 196, ry: 30 },
-  { y: 364, rx: 168, ry: 26 },
+  { y: 36, name: "FastAPI", role: "HTTP", chip: "request" },
+  { y: 108, name: "Agent", role: "8 tools", chip: "route" },
+  { y: 180, name: "vLLM", role: "runtime", chip: "batch" },
+  { y: 252, name: "Qwen3-14B", role: "AWQ", chip: "weights" },
+  { y: 324, name: "CUDA", role: "4× A100", chip: "tokens" },
 ]
 
 export function LayerPulse() {
-  const plates = useRef<(SVGEllipseElement | null)[]>([])
-  const pulse = useRef<SVGEllipseElement>(null)
+  const bodies = useRef<(SVGRectElement | null)[]>([])
+  const bars = useRef<(SVGRectElement | null)[]>([])
+  const chip = useRef<SVGGElement>(null)
+  const chipText = useRef<SVGTextElement>(null)
   const reduced = useReducedMotion()
 
   useEffect(() => {
     function render(position: number) {
       const last = LAYERS.length - 1
       const clamped = Math.min(last, Math.max(0, position))
-      const index = Math.min(last - 1, Math.floor(clamped))
-      const local = clamped - index
-      const from = LAYERS[index]
-      const to = LAYERS[Math.min(last, index + 1)]
-      const y = from.y + (to.y - from.y) * local
-      const rx = from.rx + (to.rx - from.rx) * local
-      const ry = from.ry + (to.ry - from.ry) * local
-      pulse.current?.setAttribute("cy", y.toFixed(1))
-      pulse.current?.setAttribute("rx", (rx * 0.42).toFixed(1))
-      pulse.current?.setAttribute("ry", (ry * 0.55).toFixed(1))
-      plates.current.forEach((plate, plateIndex) => {
-        const distance = Math.abs(plateIndex - clamped)
-        const active = Math.max(0, 1 - distance)
-        plate?.setAttribute("stroke-opacity", (0.28 + active * 0.72).toFixed(2))
-        plate?.setAttribute("stroke-width", (1 + active * 0.8).toFixed(2))
+      const index = Math.min(last, Math.round(clamped))
+      const layer = LAYERS[index]
+      const y = layer.y + H / 2 - 11
+      chip.current?.setAttribute("transform", `translate(${X + W - 118} ${y})`)
+      if (chipText.current) chipText.current.textContent = layer.chip
+      bodies.current.forEach((body, bodyIndex) => {
+        const active = bodyIndex === index
+        body?.setAttribute("stroke-opacity", active ? "1" : "0.32")
+        body?.setAttribute("stroke-width", active ? "1.8" : "1")
+      })
+      bars.current.forEach((bar, barIndex) => {
+        bar?.setAttribute("opacity", barIndex === index ? "1" : "0.35")
       })
     }
 
-    render(2)
+    render(3)
     if (reduced) return
 
     let frame = 0
     const started = performance.now()
 
     function tick(now: number) {
-      const cycle = ((now - started) % 5600) / 5600
-      render(cycle * (LAYERS.length - 1))
+      const cycle = ((now - started) % 6400) / 6400
+      const dwell = cycle * LAYERS.length
+      const index = Math.min(LAYERS.length - 1, Math.floor(dwell))
+      const local = dwell - index
+      const hold = local < 0.72 ? index : Math.min(LAYERS.length - 1, index + (local - 0.72) / 0.28)
+      render(hold)
       frame = requestAnimationFrame(tick)
     }
 
@@ -55,25 +61,105 @@ export function LayerPulse() {
   }, [reduced])
 
   return (
-    <svg className="shape-banner" viewBox="0 0 640 460" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-      <line x1="320" y1="78" x2="320" y2="364" stroke="var(--shape)" strokeOpacity="0.28" strokeWidth="1" />
+    <svg className="shape-banner" viewBox="0 0 640 430" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <text
+        x="320"
+        y="20"
+        textAnchor="middle"
+        fill="var(--muted)"
+        fontSize="12"
+        style={{ fontFamily: "var(--font-mono), ui-monospace, monospace" }}
+      >
+        prompt in
+      </text>
       {LAYERS.map((layer, index) => (
-        <ellipse
-          key={layer.y}
-          ref={(node) => {
-            plates.current[index] = node
-          }}
-          cx="320"
-          cy={layer.y}
-          rx={layer.rx}
-          ry={layer.ry}
-          fill="none"
-          stroke="var(--shape)"
-          strokeOpacity={index === 2 ? 1 : 0.28}
-          strokeWidth={index === 2 ? 1.8 : 1}
-        />
+        <g key={layer.name}>
+          {index < LAYERS.length - 1 ? (
+            <line
+              x1={X + 28}
+              y1={layer.y + H}
+              x2={X + 28}
+              y2={LAYERS[index + 1].y}
+              stroke="var(--shape)"
+              strokeOpacity="0.35"
+              strokeWidth="1"
+            />
+          ) : null}
+          <rect x={X + 7} y={layer.y + 7} width={W} height={H} rx="10" fill="var(--well)" />
+          <rect
+            ref={(node) => {
+              bodies.current[index] = node
+            }}
+            x={X}
+            y={layer.y}
+            width={W}
+            height={H}
+            rx="10"
+            fill="var(--card)"
+            stroke="var(--shape)"
+            strokeOpacity={index === 3 ? 1 : 0.32}
+            strokeWidth={index === 3 ? 1.8 : 1}
+          />
+          <rect
+            ref={(node) => {
+              bars.current[index] = node
+            }}
+            x={X + 12}
+            y={layer.y + 14}
+            width="4"
+            height={H - 28}
+            rx="2"
+            fill="var(--shape)"
+            opacity={index === 3 ? 1 : 0.35}
+          />
+          <text
+            x={X + 28}
+            y={layer.y + H / 2 + 1}
+            dominantBaseline="middle"
+            fill="var(--ink)"
+            fontSize="16"
+            style={{ fontFamily: "var(--font-mono), ui-monospace, monospace" }}
+          >
+            {layer.name}
+          </text>
+          <text
+            x={X + W - 132}
+            y={layer.y + H / 2 + 1}
+            textAnchor="end"
+            dominantBaseline="middle"
+            fill="var(--burgundy-bright)"
+            fontSize="12"
+            style={{ fontFamily: "var(--font-mono), ui-monospace, monospace" }}
+          >
+            {layer.role}
+          </text>
+        </g>
       ))}
-      <ellipse ref={pulse} cx="320" cy="220" rx="90" ry="18" fill="var(--shape)" opacity="0.9" />
+      <text
+        x="320"
+        y="408"
+        textAnchor="middle"
+        fill="var(--muted)"
+        fontSize="12"
+        style={{ fontFamily: "var(--font-mono), ui-monospace, monospace" }}
+      >
+        tokens out
+      </text>
+      <g ref={chip} transform={`translate(${X + W - 118} ${LAYERS[3].y + H / 2 - 11})`}>
+        <rect width="86" height="22" rx="11" fill="var(--shape)" />
+        <text
+          ref={chipText}
+          x="43"
+          y="12"
+          textAnchor="middle"
+          dominantBaseline="middle"
+          fill="var(--hover-ink)"
+          fontSize="11"
+          style={{ fontFamily: "var(--font-mono), ui-monospace, monospace" }}
+        >
+          weights
+        </text>
+      </g>
     </svg>
   )
 }
