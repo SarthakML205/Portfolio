@@ -31,7 +31,7 @@ export function ProjectCard({ project }: { project: Project }) {
           />
         ) : (
           <Link href={`/projects/${project.slug}`} className="relative flex h-full flex-col justify-between p-5 text-white">
-            <p className="font-mono text-[11px] tracking-[0.16em] text-[#f3d5db] uppercase">
+            <p className="font-mono text-[11px] tracking-[0.16em] text-white/80 uppercase">
               {[project.index, project.category, project.year].filter(Boolean).join(" / ") || "Project"}
             </p>
             <p className="max-w-[14rem] font-mono text-[11px] tracking-[0.14em] uppercase">

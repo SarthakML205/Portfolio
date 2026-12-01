@@ -47,9 +47,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </Script>
         <div className="bg-motion" aria-hidden="true">
           <div className="bg-grid" />
-          <span className="orb orb-a" />
-          <span className="orb orb-b" />
-          <span className="orb orb-c" />
         </div>
         <div className="relative z-10 flex min-h-full flex-1 flex-col">
           <a

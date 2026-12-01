@@ -1,7 +1,7 @@
-import Image from "next/image"
 import Link from "next/link"
 import { CaseWriteup } from "@/components/CaseWriteup"
 import { ProjectCard } from "@/components/ProjectCard"
+import { ShapeBanner } from "@/components/ShapeBanner"
 import { SkillBoard } from "@/components/SkillBoard"
 import { getProfile, listFeaturedProjects, listShippedWorks } from "@/lib/text-content"
 
@@ -15,7 +15,7 @@ export default function HomePage() {
   return (
     <main id="content">
       <section className="hero-frame">
-        <Image src="/images/hero-lattice.jpg" alt="" fill priority className="object-cover" sizes="100vw" />
+        <ShapeBanner />
         <div className="hero-shade" />
         <div className="relative flex min-h-[78vh] flex-col justify-end px-6 pt-24 pb-12 md:px-12">
           <p className="hero-rise font-mono text-[11px] tracking-[0.22em] text-burgundy-bright uppercase">
