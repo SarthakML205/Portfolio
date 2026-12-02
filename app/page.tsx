@@ -1,11 +1,17 @@
 import Link from "next/link"
+import dynamic from "next/dynamic"
 import { CardRail } from "@/components/CardRail"
-import { GravityWell } from "@/components/GravityWell"
-import { LayerPulse } from "@/components/LayerPulse"
 import { RetrievalField } from "@/components/RetrievalField"
-import { SkillBoard } from "@/components/SkillBoard"
 import { StatCounters } from "@/components/StatCounters"
 import { WorkCard } from "@/components/WorkCard"
+
+const TheWell = dynamic(() => import("@/components/well/TheWell").then((mod) => mod.TheWell), {
+  loading: () => <div className="aspect-[360/1030] rounded-3xl border border-line bg-[var(--well-stage)] md:aspect-[1200/520]" />,
+})
+
+const TheStack = dynamic(() => import("@/components/stack/TheStack").then((mod) => mod.TheStack), {
+  loading: () => <div className="aspect-[360/1500] rounded-3xl border border-line bg-[var(--well-stage)] md:aspect-[1240/404]" />,
+})
 import {
   driveDownloadUrl,
   getProfile,
@@ -33,7 +39,7 @@ export default function HomePage() {
 
   return (
     <main id="content" className="px-6 pt-8 md:px-12">
-      <section className="mx-auto grid max-w-6xl items-center gap-8 py-6 lg:grid-cols-[1.05fr_0.95fr] lg:py-8">
+      <section className="mx-auto max-w-6xl py-6 lg:py-8">
         <div>
           <p className="font-mono text-[11px] tracking-[0.2em] text-burgundy-bright uppercase">
             {profile.role} · {profile.location}
@@ -58,8 +64,8 @@ export default function HomePage() {
             </a>
           </div>
         </div>
-        <div className="relative aspect-[6/7] overflow-hidden rounded-3xl border border-line bg-[var(--well-stage)]">
-          <GravityWell />
+        <div className="mt-8">
+          <TheWell />
         </div>
       </section>
 
@@ -217,19 +223,14 @@ export default function HomePage() {
       </section>
 
       <section id="skills" className="mx-auto max-w-6xl py-8">
-        <div className="grid items-center gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-          <div className="relative order-2 aspect-[16/10] overflow-hidden rounded-3xl border border-line bg-page lg:order-1">
-            <LayerPulse />
-          </div>
-          <div className="order-1 lg:order-2">
-            <p className="font-mono text-[11px] tracking-[0.16em] text-burgundy-bright uppercase">04 / Skills</p>
-            <h2 className="mt-2 text-2xl tracking-tight">The stack I reach for</h2>
-            <p className="mt-3 max-w-md text-sm leading-relaxed text-muted">
-              The inference stack. A prompt enters the API and tokens leave the GPU.
-            </p>
-          </div>
+        <p className="font-mono text-[11px] tracking-[0.16em] text-burgundy-bright uppercase">04 / Skills</p>
+        <h2 className="mt-2 text-2xl tracking-tight">The stack I reach for</h2>
+        <p className="mt-3 max-w-md text-sm leading-relaxed text-muted">
+          The inference stack. A prompt enters the API and tokens leave the GPU.
+        </p>
+        <div className="mt-6">
+          <TheStack />
         </div>
-        <SkillBoard />
       </section>
 
       <section id="contact" className="mx-auto max-w-6xl py-14">
