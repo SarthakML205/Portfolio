@@ -3,6 +3,13 @@
 Every release has a git tag (`vX.Y.Z`), a frozen Vercel URL, and an entry here.
 See `VERSIONS.md` for the URLs and how to roll back.
 
+## v1.2.0 (2026-12-02)
+
+- The hero is now the Well: a query is tokenized, embedded, and pulled into a language model. The model scores candidate next tokens, softmax turns the scores into probabilities, and the most likely token is fed back in until a short reply is written. A temperature slider recomputes the real softmax.
+- Skills is now the Stack: one request travels the production path, and each tool lands in the stage that uses it. Scroll drives the packet on desktop. Replay and Skip to overview are under the diagram.
+- Reduced motion shows the finished picture of each, with a written caption.
+- No new dependencies. The stack uses the `motion` package already in the project for scroll progress.
+
 ## v1.1.0 (2026-12-02)
 
 - Hero: words fall into the gravity well, and the model decodes a reply word by word. Each slot shows the chosen word and two fading runner-ups with their probabilities.
