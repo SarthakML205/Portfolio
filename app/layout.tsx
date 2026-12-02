@@ -4,6 +4,7 @@ import Script from "next/script"
 import { Dock } from "@/components/Dock"
 import { PageTransition } from "@/components/PageTransition"
 import { getProfile } from "@/lib/text-content"
+import pkg from "../package.json"
 import "./globals.css"
 
 const sourceSans = Source_Sans_3({
@@ -68,6 +69,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <a href={`mailto:${profile.email}`} className="hover:text-ink">
               {profile.email}
             </a>
+            <span className="mx-2" aria-hidden="true">·</span>
+            <span className="font-mono">v{pkg.version}</span>
           </footer>
         </div>
         <Dock />
