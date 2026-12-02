@@ -6,7 +6,7 @@ Each release keeps a permanent URL that always serves that exact build.
 
 | Version | Date | Commit | Deployment | Frozen URL |
 | --- | --- | --- | --- | --- |
-| v1.1.0 | 2026-12-02 | see tag `v1.1.0` | pending | https://sarthak-portfolio-v1-1-0.vercel.app |
+| v1.1.0 | 2026-12-02 | `eebf27b` | `dpl_EsZ38zkW6goZbRe6xYtXKHDczzZV` | https://sarthak-portfolio-v1-1-0.vercel.app |
 | v1.0.0 | 2026-12-01 | `82f1592` | `dpl_DaFjSr4k9B5HFdwVHrCiequaQARq` | https://sarthak-portfolio-v1-0-0.vercel.app |
 
 ## Roll back production
