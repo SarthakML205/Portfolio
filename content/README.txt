@@ -19,15 +19,29 @@ experience/
 
 projects/
   One file per project. Fields: title, slug, year, role, tags, github,
-  video, featured, summary, order, stack.
-  featured: yes puts it on the home page.
+  video, featured, summary, order, stack, image.
+  featured: yes puts it on the home page and on Works.
+  image: a path such as /images/project-quant.jpg. Leave it blank for the dot field.
   video: a direct link to an mp4. Leave it blank if there is no video.
   slug becomes the address /projects/<slug>. Keep it unique.
 
 case-studies/
   One file per write-up. The slug must match the project slug.
-  Fields: slug, title, problem, approach, outcome.
+  Fields: slug, title, overview, problem, built, metrics.
+  In built, one line is one step. The page numbers them.
+  In metrics, one line is "value | label".
+  approach and outcome still render if built is left blank.
   A project with no case study still has a page, using its summary.
+
+skills/
+  One file per group on the home page and About.
+  Fields: title, order, items.
+  items is a comma-separated list. A higher order appears first.
+
+lane: shipped
+  On a project file, lane: shipped puts the write-up in
+  "What I have shipped" on the home page.
+  featured: yes puts it in Work. Use one or the other.
 
 research/
   One file per note.

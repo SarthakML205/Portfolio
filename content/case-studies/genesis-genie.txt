@@ -1,0 +1,13 @@
+slug: genesis-genie
+title: Genesis Genie
+
+overview:
+Static Mitsubishi Genesis manuals became a guided troubleshooting flow. Two Gemini chats split product questions from document retrieval, and the interface shows the relevant figure beside the instruction.
+
+problem:
+The manuals were static documents. A technician had to hunt through them for the next troubleshooting step instead of being walked through it.
+
+built:
+Turned static Mitsubishi Genesis instruction manuals into a sequential next-step troubleshooting flow.
+Led a dual-chatbot system on Google Gemini, separating product questions from newsletter and whitepaper retrieval.
+Built a React interface that rendered the relevant image next to a RAG instruction.

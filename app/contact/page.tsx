@@ -14,6 +14,8 @@ export default function ContactPage() {
     { label: "Phone", href: `tel:${profile.phone.replace(/\s/g, "")}`, value: profile.phone },
     { label: "GitHub", href: profile.github, value: profile.githubLabel || "GitHub" },
     { label: "LinkedIn", href: profile.linkedin, value: "LinkedIn" },
+    { label: "Resume", href: "/cv#resume", value: "Read the CV" },
+    { label: "Video CV", href: "/cv#video", value: "Watch the introduction" },
   ]
 
   return (

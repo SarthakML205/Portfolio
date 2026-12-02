@@ -1,11 +1,18 @@
 slug: market-analysis-rl
 title: Multi-Stock Portfolio RL
 
+overview:
+The repository is the experiment: twelve model variants, a backtest, and a notebook that runs the path from market data to a comparison. The published result is that comparison across the twelve variants.
+
+metrics:
+6 | names in the book
+38 | technical features per name
+12 | variants in the repository
+
 problem:
-A fixed-weight portfolio does not react when the relationship between stocks changes. I wanted a comparison, on the same six names, between a sequence model that predicts weights and policies that learn them.
+A fixed-weight portfolio does not react when the relationship between stocks changes. The comparison, on the same six names, is between a sequence model that predicts weights and policies that learn them.
 
-approach:
-The book is AAPL, MSFT, GOOGL, AMZN, TSLA, and NVDA. Features are technical indicators, 38 per name. LSTM variants predict weights. PPO and SAC learn policies. All of them are scored on risk-adjusted return, with transaction costs, against buy-and-hold and equal weight.
-
-outcome:
-The repository is the experiment: twelve model variants, a backtest, and a notebook that runs the path from market data to a comparison. I am not quoting a single Sharpe here because the point of the repo is the comparison, not one winning number.
+built:
+The book is AAPL, MSFT, GOOGL, AMZN, TSLA, and NVDA. Features are technical indicators, 38 per name.
+LSTM variants predict weights. PPO and SAC learn policies.
+Every policy is scored on risk-adjusted return, with transaction costs, against buy-and-hold and equal weight.

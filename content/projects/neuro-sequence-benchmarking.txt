@@ -2,10 +2,15 @@ title: Neuro-Sequence Benchmarking
 slug: neuro-sequence-benchmarking
 year: 2026
 role: Research and engineering
+category: Sequence models
+index: 04
+subtitle: RNN, LSTM, GRU, and Bi-LSTM on the same reviews, with no pretrained embeddings
+context: Public research
 tags: PyTorch, RNN, Streamlit
 github: https://github.com/SarthakML205/Neuro-Sequence-Benchmarking
 video: https://raw.githubusercontent.com/SarthakML205/Neuro-Sequence-Benchmarking/main/Demo/demo.mp4
 featured: yes
-order: 90
+order: 20
+image: /images/project-neuro.jpg
 stack: PyTorch, spaCy, Streamlit
 summary: A from-scratch comparison of RNN, LSTM, GRU, and Bi-LSTM on 50k IMDb reviews. The GRU reached an F1 of 0.8803. The Neuro-Sentiment Observatory is the live dashboard.

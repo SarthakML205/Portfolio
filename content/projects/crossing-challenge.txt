@@ -2,6 +2,9 @@ title: Pedestrian Crossing Predictor
 slug: crossing-challenge
 year: 2026
 role: Applied ML
+category: Applied ML
+subtitle: Will this pedestrian cross in the next two seconds, and where will they be?
+context: Public research
 tags: LightGBM, Tracking
 github: https://github.com/SarthakML205/crossing-challenge
 video:

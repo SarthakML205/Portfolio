@@ -1,0 +1,16 @@
+slug: lease-data-extraction
+title: Lease Data Extraction
+
+overview:
+Automated extraction from thousands of large lease PDFs, including handwritten legacy script, where every extracted value links back to its paragraph and page.
+
+metrics:
+6000+ | large PDFs processed
+Page + ¶ | source link for every extracted keyword
+
+problem:
+Decades of lease documents existed only as large scanned PDFs, many in handwritten legacy script. Staff had to read them by hand to find a single clause or date.
+
+built:
+Built a pipeline that reads each document and extracts the agreed fields into a structured format.
+Granular source linking maps each extracted keyword to its originating paragraph and page, so every answer can be checked in one click.

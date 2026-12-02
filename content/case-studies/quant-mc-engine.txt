@@ -1,11 +1,19 @@
 slug: quant-mc-engine
 title: Stochastic Option Pricing Engine
 
+overview:
+At 10,000 paths, Sobol's relative error was about 0.08 percent, against about 1.25 percent for the plain estimator. The path count for 0.1 percent precision dropped from about 500,000 to about 5,000, and the 95 percent confidence interval at 50,000 paths compressed from 0.412 to 0.031.
+
+metrics:
+~0.08% | Sobol relative error at 10k paths
+~1.25% | plain Monte Carlo at 10k paths
+~5,000 | paths to 0.1% with Sobol
+~500,000 | paths to 0.1% with plain Monte Carlo
+
 problem:
 Brute-force Monte Carlo spends most of its budget on poorly placed random paths. For an at-the-money European call, reaching a 0.1 percent pricing error that way takes on the order of half a million paths.
 
-approach:
-The engine is PyTorch, vectorised, with no Python loop over paths. It prices with four estimators on the same contract: plain Monte Carlo, antithetic variates, control variates against the Black-Scholes price, and Sobol quasi-Monte Carlo. A Streamlit lab exposes the comparison.
-
-outcome:
-At 10,000 paths, Sobol's relative error was about 0.08 percent, against about 1.25 percent for the plain estimator. The path count for 0.1 percent precision dropped from about 500,000 to about 5,000, and the 95 percent confidence interval at 50,000 paths compressed from 0.412 to 0.031.
+built:
+The engine is PyTorch, vectorised, with no Python loop over paths.
+It prices with four estimators on the same contract: plain Monte Carlo, antithetic variates, control variates against the Black-Scholes price, and Sobol quasi-Monte Carlo.
+A Streamlit lab exposes the comparison.

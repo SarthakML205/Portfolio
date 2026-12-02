@@ -1,11 +1,19 @@
 slug: neuro-sequence-benchmarking
 title: Neuro-Sequence Benchmarking
 
+overview:
+GRU won on F1 at 0.8803. LSTM was the better accuracy-per-millisecond choice. Bi-LSTM had the tightest precision-recall gap and the slowest inference. The vanilla RNN was close enough, and much faster, to stand as its own result beside the larger models. The demo video walks the dashboard.
+
+metrics:
+0.8803 | GRU F1
+1,440 | grid runs
+50,000 | IMDb reviews
+200 | token sequence cap
+
 problem:
-Sentiment models are often compared after they have already inherited a pretrained tokenizer. That hides the architecture. I wanted to know what RNN, LSTM, GRU, and Bi-LSTM actually do on the same 50,000 IMDb reviews when none of them gets a head start from someone else's embeddings.
+Sentiment models are often compared after they have already inherited a pretrained tokenizer. That hides the architecture. The question was what RNN, LSTM, GRU, and Bi-LSTM actually do on the same 50,000 IMDb reviews when none of them gets a head start from someone else's embeddings.
 
-approach:
-Every model shares one vocabulary, fit only on the training split, and one embedding size. Lemmatisation is spaCy. Sequences are capped at 200 tokens. A 1,440-run grid on Colab picked the hidden size, dropout, learning rate, and optimizer for each architecture, then a final training run produced the held-out numbers. The Neuro-Sentiment Observatory is the Streamlit surface: live inference across the four models, a leaderboard, and the reviews the vanilla RNN misses.
-
-outcome:
-GRU won on F1 at 0.8803. LSTM was the better accuracy-per-millisecond choice. Bi-LSTM had the tightest precision-recall gap and the slowest inference. The vanilla RNN was close enough, and much faster, that "bigger" was not an automatic answer. The demo video walks the dashboard.
+built:
+Every model shares one vocabulary, fit only on the training split, and one embedding size. Lemmatisation is spaCy. Sequences are capped at 200 tokens.
+A 1,440-run grid on Colab picked the hidden size, dropout, learning rate, and optimizer for each architecture, then a final training run produced the held-out numbers.
+The Neuro-Sentiment Observatory is the Streamlit surface: live inference across the four models, a leaderboard, and the reviews the vanilla RNN misses.

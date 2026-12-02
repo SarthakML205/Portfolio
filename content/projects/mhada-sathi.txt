@@ -1,0 +1,19 @@
+title: MHADA-Sathi
+slug: mhada-sathi
+year: 2025
+role: Architect & lead AI engineer
+category: Government AI
+index: 01
+subtitle: A multilingual agentic chatbot for the Government of Maharashtra
+context: Datasmith.ai · for MHADA, Government of Maharashtra
+live: https://mhada.gov.in/en
+liveLabel: Live at mhada.gov.in
+tags: Python, FastAPI, Agentic RAG
+github:
+video:
+featured: no
+lane: shipped
+summary: Production, on-premise agentic chatbot in Marathi and English, live on mhada.gov.in and answering thousands of citizens in real time.
+order: 90
+stack: Python, FastAPI, Agentic RAG, Hybrid search, CUDA embeddings, Celery, vLLM
+image:

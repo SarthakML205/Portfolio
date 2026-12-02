@@ -1,11 +1,14 @@
 slug: local-research-council
 title: Local Research Council
 
+overview:
+The system can discover papers, compare retrieval strategies, and stage a council that argues from partitioned context. The demos in the repository are frames rather than a single video, so the page stays with the write-up and the code.
+
 problem:
 A research assistant that calls a cloud model cannot be used on papers that should stay on the machine, and a single prompt over several papers mixes their arguments together.
 
-approach:
-Local Research Council runs on Apple Silicon. Inference stays on localhost through Ollama. Embeddings are MLX. Qdrant keeps one collection per paper so a debate cannot retrieve across a wall it was not given. Each turn has a hard token budget: persona, grounded context, then the shared debate history. The only network exception is fetching a preprint from arXiv.
-
-outcome:
-The system can discover papers, compare retrieval strategies, and stage a council that argues from partitioned context. The demos in the repository are still frames rather than a single video, so this page stays with the write-up and the code.
+built:
+Runs on Apple Silicon. Inference stays on localhost through Ollama. Embeddings are MLX.
+Qdrant keeps one collection per paper, so a debate cannot retrieve across a wall it was not given.
+Each turn has a hard token budget: persona, grounded context, then the shared debate history.
+The only network exception is fetching a preprint from arXiv.

@@ -3,14 +3,20 @@ company: Datasmith AI Pvt.
 dates: July 2025 — Present
 location: Pune, Maharashtra
 order: 20
-summary: Production generative systems for civic and legal document work.
+summary: Production generative systems for civic, legal, and document work at the Government of Maharashtra.
 
 bullets:
-MHADA Saathi
-- Built a Marathi and English assistant with a dual-embedding RAG architecture and Qdrant search.
-- Led a LangGraph workflow with function calling for query routing and intent detection.
-- Shipped a multilingual chat for live lottery and NOC status on FastAPI and open-source Qwen models.
-Petition management
-- Turned unstructured legal PDFs into searchable, structured records.
+MHADA-Sathi
+- Architected an 8-tool agent in Marathi and English, live on mhada.gov.in, choosing among retrieval, structured lookups, and follow-up questions.
+- Hybrid dense and sparse search over 3000+ pages, with CUDA embeddings keeping answers under 4 seconds, and Celery tasks so the service scales on-premise.
+- LangGraph with function calling routes intent. Qdrant holds the index. Lottery and NOC status stay on structured lookups. The chat model is open-source Qwen.
+On-prem model stack
+- Sized token load for 13 enterprise use cases and 300+ concurrent users, which secured a 4×A100 80GB cluster.
+- Deployed Qwen3-14B-AWQ, Qwen2-VL-7B-Instruct, Whisper Large-v3, and Indic-Parler-TTS on vLLM for 100+ concurrent users.
+Lease data extraction
+- Extracted structured fields from 6000+ large lease PDFs, including handwritten legacy script.
+- Each extracted keyword links back to its paragraph and page.
+Case law and petitions
+- Turned legal petitions into structured records with full-text search for the Legal Department.
 - Led an AI case summarizer that cut the manual effort of a first legal review.
 - Built a vision-language pipeline that extracts legal components and creates a clickable index.

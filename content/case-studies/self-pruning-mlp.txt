@@ -1,11 +1,13 @@
 slug: self-pruning-mlp
 title: Self-Pruning MLP
 
+overview:
+The repo reproduces the pipeline from gradient checks, to a dense baseline, to the pruning run. It is a platform exercise first and a model second.
+
 problem:
 Most pruning write-ups sit on top of PyTorch and never show the gradient they claim to trust. The constraint for this one was the opposite: no deep learning library in the training stack.
 
-approach:
-The framework is NumPy. Autodiff, the dense baseline, and a progressive self-pruning network are separate packages in the repo. scikit-learn is used only to load the digits dataset. Tests check the gradients before any training run is believed.
-
-outcome:
-The repo reproduces the pipeline from gradient checks, to a dense baseline, to the pruning run. It is a platform exercise first and a model second.
+built:
+The framework is NumPy. Autodiff, the dense baseline, and a progressive self-pruning network are separate packages in the repo.
+scikit-learn is used only to load the digits dataset.
+Tests check the gradients before any training run is believed.

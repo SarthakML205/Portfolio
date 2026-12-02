@@ -20,7 +20,7 @@ export default function ResearchPage() {
         <p className="mt-3 text-sm leading-relaxed text-muted">
           Notes on agents, retrieval, and evaluation. No schedule yet.
         </p>
-        <ul className="mt-8 border-t border-white/10">
+        <ul className="mt-8 border-t border-line">
           {notes.map((note, index) => {
             const label = String(notes.length - index).padStart(3, "0")
             const row = (
@@ -30,7 +30,7 @@ export default function ResearchPage() {
               </span>
             )
             return (
-              <li key={note.slug} className="border-b border-white/10">
+              <li key={note.slug} className="border-b border-line">
                 {note.status === "coming-soon" ? (
                   row
                 ) : (

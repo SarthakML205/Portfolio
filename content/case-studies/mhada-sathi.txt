@@ -1,0 +1,21 @@
+slug: mhada-sathi
+title: MHADA-Sathi
+
+overview:
+Production, on-premise agentic chatbot in Marathi and English, live on mhada.gov.in and answering thousands of citizens in real time.
+
+metrics:
+8 | agent tools
+<4 s | end-to-end latency
+3000+ | webpages indexed
+2 | languages, Marathi & English
+
+problem:
+Citizens needed quick, correct answers about housing schemes, lotteries and applications, spread across 3000+ government webpages and structured databases, in Marathi and English, without sending any data to an outside cloud.
+
+built:
+Designed an 8-tool agentic pipeline: the agent decides between retrieval, structured database lookups and follow-up questions for each query.
+Retrieval uses dense + sparse hybrid search, so both meaning ("flat allotment status") and exact terms (scheme codes, names) match.
+Embeddings run on CUDA, which keeps end-to-end answers under 4 seconds.
+Celery-based asynchronous task processing across all major modules lets the system scale horizontally under concurrent citizen load.
+Deployed fully on-premise on government infrastructure.

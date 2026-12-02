@@ -1,11 +1,17 @@
 slug: crossing-challenge
 title: Pedestrian Crossing Predictor
 
+overview:
+The submitted predict function, the feature code, and the experiment log from entry 0 through 4 are in the repository. The write-up of scores lives next to the code.
+
+metrics:
+2 s | prediction horizon
+26 | engineered features
+
 problem:
 The question was narrow and timed. Will this pedestrian cross in the next two seconds, and where will they be?
 
-approach:
-I left the starter kit untouched and worked in my_experiments. The model is a LightGBM classifier on 26 engineered features from the track, with a constant-velocity baseline to beat and a local grader so a change could be scored before it was submitted.
-
-outcome:
-The submitted predict function, the feature code, and the experiment log from entry 0 through 4 are in the repository. The write-up of scores lives next to the code rather than on this page.
+built:
+Left the starter kit untouched and worked in my_experiments.
+The model is a LightGBM classifier on 26 engineered features from the track, with a constant-velocity baseline to beat.
+A local grader scores a change before it is submitted.

@@ -1,0 +1,15 @@
+slug: case-law-petitions
+title: Case Law & Petition Management
+
+overview:
+A petition management system for the Legal Department of the Government of Maharashtra that extracts structured information from petitions and makes every case searchable.
+
+metrics:
+Full-text | search across petitions
+
+problem:
+Finding precedent and related petitions meant manual searching through long legal documents.
+
+built:
+Extracts structured information from legal petitions, turning long documents into searchable records.
+Full-text search makes case discovery fast and supports the department’s legal workflow automation.

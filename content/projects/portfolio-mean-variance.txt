@@ -2,10 +2,13 @@ title: Mean-Variance Portfolio Lab
 slug: portfolio-mean-variance
 year: 2026
 role: Quant engineering
+category: Quantitative research
+subtitle: A Markowitz lab you can walk, tab by tab
+context: Public research
 tags: Portfolio theory, Streamlit
 github: https://github.com/SarthakML205/Portfolio_Mean_Variance_Optimization
 video: https://raw.githubusercontent.com/SarthakML205/Portfolio_Mean_Variance_Optimization/main/Demo/demo.mp4
-featured: yes
+featured: no
 order: 50
 stack: Python, Streamlit
 summary: A Markowitz pipeline and dashboard. It optimizes a multi-asset book from the covariance of returns, and the demo walks the lab tab by tab.
