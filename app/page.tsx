@@ -4,6 +4,7 @@ import { GravityWell } from "@/components/GravityWell"
 import { LayerPulse } from "@/components/LayerPulse"
 import { RetrievalField } from "@/components/RetrievalField"
 import { SkillBoard } from "@/components/SkillBoard"
+import { StatCounters } from "@/components/StatCounters"
 import { WorkCard } from "@/components/WorkCard"
 import {
   driveDownloadUrl,
@@ -98,17 +99,10 @@ export default function HomePage() {
       </section>
 
       <section className="mx-auto max-w-6xl py-6">
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {stats.map((stat) => (
-            <li key={stat.label} className="rounded-2xl border border-line bg-card px-5 py-4">
-              <p className="text-3xl tracking-tight text-burgundy-bright">{stat.value}</p>
-              <p className="mt-2 text-sm leading-snug text-muted">{stat.label}</p>
-            </li>
-          ))}
-        </ul>
+        <StatCounters stats={stats} />
       </section>
 
-      <section className="mx-auto max-w-6xl py-12">
+      <section id="about" className="mx-auto max-w-6xl py-12">
         <p className="font-mono text-[11px] tracking-[0.16em] text-burgundy-bright uppercase">About me</p>
         <div className="mt-4 grid gap-4 lg:grid-cols-[260px_1fr]">
           <aside className="rounded-2xl border border-line bg-card p-5">
@@ -132,7 +126,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl py-8">
+      <section id="selected" className="mx-auto max-w-6xl py-8">
         <div className="grid items-center gap-6 lg:grid-cols-[1.05fr_0.95fr]">
           <div>
             <p className="font-mono text-[11px] tracking-[0.16em] text-burgundy-bright uppercase">01 / Selected work</p>
@@ -150,6 +144,7 @@ export default function HomePage() {
             {shipped.map((piece, index) => (
               <WorkCard
                 key={piece.slug}
+                slug={piece.slug}
                 index={index + 1}
                 kicker={piece.category || "Case study"}
                 title={piece.title}
@@ -167,6 +162,7 @@ export default function HomePage() {
             {works.map((project, index) => (
               <WorkCard
                 key={project.slug}
+                slug={project.slug}
                 index={index + 1}
                 kicker={project.category || project.year}
                 title={project.title}
@@ -236,7 +232,7 @@ export default function HomePage() {
         <SkillBoard />
       </section>
 
-      <section className="mx-auto max-w-6xl py-14">
+      <section id="contact" className="mx-auto max-w-6xl py-14">
         <div className="rounded-3xl border border-line bg-card px-6 py-12 text-center md:px-12">
           <h2 className="text-3xl tracking-tight">Let’s build something that ships.</h2>
           <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-muted">

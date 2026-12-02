@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef } from "react"
+import { useInView } from "@/components/useInView"
 import { useReducedMotion } from "@/components/useReducedMotion"
 
 const X = 78
@@ -20,6 +21,9 @@ export function LayerPulse() {
   const chip = useRef<SVGGElement>(null)
   const chipText = useRef<SVGTextElement>(null)
   const reduced = useReducedMotion()
+  const root = useRef<SVGSVGElement>(null)
+  const inView = useInView(root)
+  const elapsed = useRef(0)
 
   useEffect(() => {
     function render(position: number) {
@@ -41,13 +45,14 @@ export function LayerPulse() {
     }
 
     render(3)
-    if (reduced) return
+    if (reduced || !inView) return
 
     let frame = 0
-    const started = performance.now()
+    const started = performance.now() - elapsed.current
 
     function tick(now: number) {
-      const cycle = ((now - started) % 6400) / 6400
+      elapsed.current = now - started
+      const cycle = (elapsed.current % 6400) / 6400
       const dwell = cycle * LAYERS.length
       const index = Math.min(LAYERS.length - 1, Math.floor(dwell))
       const local = dwell - index
@@ -58,10 +63,10 @@ export function LayerPulse() {
 
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
-  }, [reduced])
+  }, [reduced, inView])
 
   return (
-    <svg className="shape-banner" viewBox="0 0 640 430" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    <svg ref={root} className="shape-banner" viewBox="0 0 640 430" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       <text
         x="320"
         y="20"

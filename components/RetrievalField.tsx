@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef } from "react"
+import { useInView } from "@/components/useInView"
 import { useReducedMotion } from "@/components/useReducedMotion"
 
 type MapNode = { id: string; x: number; y: number; r: number; label?: string }
@@ -86,6 +87,9 @@ export function RetrievalField() {
   const dots = useRef<(SVGCircleElement | null)[]>([])
   const pulse = useRef<SVGCircleElement>(null)
   const reduced = useReducedMotion()
+  const root = useRef<SVGSVGElement>(null)
+  const inView = useInView(root)
+  const elapsed = useRef(0)
 
   useEffect(() => {
     function render(progress: number) {
@@ -116,23 +120,24 @@ export function RetrievalField() {
     }
 
     render(4.4)
-    if (reduced) return
+    if (reduced || !inView) return
 
     let frame = 0
-    const started = performance.now()
+    const started = performance.now() - elapsed.current
 
     function tick(now: number) {
-      const cycle = ((now - started) % 14000) / 14000
+      elapsed.current = now - started
+      const cycle = (elapsed.current % 14000) / 14000
       render(cycle * ROUTE.length)
       frame = requestAnimationFrame(tick)
     }
 
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
-  }, [reduced])
+  }, [reduced, inView])
 
   return (
-    <svg className="shape-banner" viewBox="0 0 640 420" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    <svg ref={root} className="shape-banner" viewBox="0 0 640 420" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       {LINKS.map(([left, right], index) => {
         const from = NODES[NODE_INDEX.get(left) ?? 0]
         const to = NODES[NODE_INDEX.get(right) ?? 0]
