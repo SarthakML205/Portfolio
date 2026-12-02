@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef } from "react"
+import { useInView } from "@/components/useInView"
 import { useReducedMotion } from "@/components/useReducedMotion"
 
 const RINGS = 29
@@ -14,16 +15,35 @@ const SIN = Math.sin(TILT)
 const CAM = 5.2
 const SIZE = 356
 const ORIGIN_X = 400
-const ORIGIN_Y = 248
+const ORIGIN_Y = 236
+const LOOP_MS = 12500
+const MONO = { fontFamily: "var(--font-mono), ui-monospace, monospace" }
 
-const WORDS = [
+const PROMPT = [
   { text: "hello", spoke: 22 },
-  { text: "where", spoke: 25 },
-  { text: "help", spoke: 28 },
-  { text: "how", spoke: 32 },
-  { text: "please", spoke: 35 },
-  { text: "thanks", spoke: 38 },
+  { text: "how", spoke: 25 },
+  { text: "can", spoke: 28 },
+  { text: "I", spoke: 32 },
+  { text: "apply", spoke: 35 },
+  { text: "please", spoke: 38 },
 ]
+
+const REPLY = [
+  { text: "Sure!", options: [["Sure!", 0.71], ["Hi!", 0.18], ["Yes,", 0.06]] },
+  { text: "Here", options: [["Here", 0.64], ["These", 0.2], ["First", 0.09]] },
+  { text: "are", options: [["are", 0.88], ["is", 0.07], ["were", 0.02]] },
+  { text: "the", options: [["the", 0.81], ["three", 0.1], ["some", 0.05]] },
+  { text: "steps.", options: [["steps.", 0.69], ["forms.", 0.17], ["details.", 0.08]] },
+] as const
+
+const WORD_START = 0.02
+const WORD_GAP = 0.055
+const BOWL_SPAN = 0.24
+const HIDDEN_SPAN = 0.035
+const EXIT_SPAN = 0.06
+const DECODE_START = 0.66
+const DECODE_SPAN = 0.05
+const FADE_START = 0.965
 
 function round(value: number) {
   return Math.round(value * 100) / 100
@@ -52,8 +72,7 @@ const MERIDIAN: MeridianPoint[] = (() => {
 const TOTAL_ARC = MERIDIAN[MERIDIAN.length - 1].arc
 
 function surface(t: number) {
-  const clamped = Math.max(0, Math.min(1, t))
-  const target = clamped * TOTAL_ARC
+  const target = Math.max(0, Math.min(1, t)) * TOTAL_ARC
   for (let i = 1; i < MERIDIAN.length; i++) {
     if (MERIDIAN[i].arc >= target) {
       const prev = MERIDIAN[i - 1]
@@ -88,9 +107,7 @@ type Quad = { id: string; points: string; z: number; ring: number; spoke: number
 const { BACK_QUADS, FRONT_QUADS } = (() => {
   const grid = Array.from({ length: RINGS }, (_, i) => {
     const { radius, depth } = surface(i / (RINGS - 1))
-    return Array.from({ length: SPOKES }, (_, j) =>
-      project(radius, (Math.PI * 2 * j) / SPOKES, depth),
-    )
+    return Array.from({ length: SPOKES }, (_, j) => project(radius, (Math.PI * 2 * j) / SPOKES, depth))
   })
 
   const quads: Quad[] = []
@@ -101,11 +118,10 @@ const { BACK_QUADS, FRONT_QUADS } = (() => {
       const p01 = grid[i][j2]
       const p11 = grid[i + 1][j2]
       const p10 = grid[i + 1][j]
-      const z = round((p00.z + p01.z + p11.z + p10.z) * 0.25)
       quads.push({
         id: `${i}-${j}`,
         points: `${round(p00.x)},${round(p00.y)} ${round(p01.x)},${round(p01.y)} ${round(p11.x)},${round(p11.y)} ${round(p10.x)},${round(p10.y)}`,
-        z,
+        z: round((p00.z + p01.z + p11.z + p10.z) * 0.25),
         ring: i,
         spoke: j,
       })
@@ -120,62 +136,137 @@ const { BACK_QUADS, FRONT_QUADS } = (() => {
 })()
 
 const SPOUT_BOTTOM = project(R_MIN, Math.PI / 2, DEPTH)
-const BOX = {
-  x: round(ORIGIN_X - 96),
-  y: round(SPOUT_BOTTOM.y + 88),
-  w: 192,
-  h: 72,
-}
+const BOX = { x: ORIGIN_X - 96, y: round(SPOUT_BOTTOM.y + 58), w: 192, h: 68 }
+
+const REPLY_SIZE = 26
+const REPLY_CHAR = REPLY_SIZE * 0.6
+const REPLY_Y = round(BOX.y + BOX.h + 50)
+const OPTION_SIZE = 16
+const OPTION_ROW = 22
+const OPTION_BAR = 64
+
+const REPLY_X = (() => {
+  const total = REPLY.reduce((sum, token) => sum + token.text.length, 0) + REPLY.length - 1
+  let cursor = ORIGIN_X - (total * REPLY_CHAR) / 2
+  return REPLY.map((token) => {
+    const x = cursor
+    cursor += (token.text.length + 1) * REPLY_CHAR
+    return round(x)
+  })
+})()
+
+const REPLY_END = round(REPLY_X[REPLY.length - 1] + REPLY[REPLY.length - 1].text.length * REPLY_CHAR + 4)
 
 type Pose = { x: number; y: number; size: number; opacity: number }
 
-function bowlPose(spoke: number, cycle: number): Pose {
-  const angle = (Math.PI * 2 * spoke) / SPOKES
-  if (cycle >= 0.58) {
-    const end = project(R_MIN, angle, DEPTH * 0.5)
-    return { x: end.x, y: end.y, size: 10, opacity: 0 }
+function clamp01(value: number) {
+  return Math.max(0, Math.min(1, value))
+}
+
+function bowlPose(index: number, u: number): Pose {
+  const angle = (Math.PI * 2 * PROMPT[index].spoke) / SPOKES
+  const local = (u - (WORD_START + index * WORD_GAP)) / BOWL_SPAN
+  if (local < 0 || local > 1) {
+    const rim = project(1, angle, 0)
+    return { x: rim.x, y: rim.y, size: 17, opacity: 0 }
   }
-  const local = cycle / 0.58
-  const along = 0.62 * local ** 1.65
-  const { radius, depth } = surface(along)
+  const { radius, depth } = surface(0.62 * local ** 1.65)
   const point = project(radius, angle, depth)
-  const fadeIn = cycle < 0.06 ? cycle / 0.06 : 1
-  const fadeOut = cycle > 0.52 ? Math.max(0, 1 - (cycle - 0.52) / 0.06) : 1
+  const fadeIn = clamp01(local / 0.1)
+  const fadeOut = clamp01((1 - local) / 0.12)
+  return { x: point.x, y: point.y, size: 12 + radius * 7, opacity: fadeIn * fadeOut }
+}
+
+function exitPose(index: number, u: number): Pose {
+  const start = WORD_START + index * WORD_GAP + BOWL_SPAN + HIDDEN_SPAN
+  const local = (u - start) / EXIT_SPAN
+  const top = SPOUT_BOTTOM.y + 6
+  if (local < 0 || local > 1) return { x: ORIGIN_X, y: top, size: 13, opacity: 0 }
+  const fall = local ** 1.4
+  const angle = (Math.PI * 2 * PROMPT[index].spoke) / SPOKES
   return {
-    x: point.x,
-    y: point.y,
-    size: 10.5 + radius * 6.5,
-    opacity: fadeIn * fadeOut,
+    x: ORIGIN_X + Math.cos(angle) * 12 * (1 - local),
+    y: top + (BOX.y + 4 - top) * fall,
+    size: 13 - local * 2,
+    opacity: clamp01(local / 0.15) * clamp01((1 - local) / 0.25),
   }
 }
 
-function exitPose(spoke: number, cycle: number): Pose {
-  if (cycle < 0.68) {
-    return { x: ORIGIN_X, y: SPOUT_BOTTOM.y + 4, size: 12, opacity: 0 }
-  }
-  const local = (cycle - 0.68) / 0.32
-  const fall = local ** 1.3
-  const angle = (Math.PI * 2 * spoke) / SPOKES
-  const spread = Math.cos(angle) * 14 * (1 - local * 0.8)
-  const startY = SPOUT_BOTTOM.y + 6
-  const endY = BOX.y + 6
-  const fadeIn = local < 0.14 ? local / 0.14 : 1
-  const fadeOut = local > 0.78 ? Math.max(0, 1 - (local - 0.78) / 0.22) : 1
+type Frame = {
+  bowl: Pose[]
+  exit: Pose[]
+  reply: number[]
+  slot: number
+  optionReveal: number
+  optionFade: number
+  caret: { x: number; opacity: number }
+  intake: number
+}
+
+function frameAt(u: number, settled: boolean): Frame {
+  const bowl = PROMPT.map((_, index) => bowlPose(index, u))
+  const exit = PROMPT.map((_, index) => exitPose(index, u))
+  const fade = settled ? 1 : clamp01((1 - u) / (1 - FADE_START))
+
+  const reply = REPLY.map((_, index) => {
+    const lock = DECODE_START + (index + 0.65) * DECODE_SPAN
+    return clamp01((u - lock) / (DECODE_SPAN * 0.3)) * fade
+  })
+
+  const decoding = (u - DECODE_START) / DECODE_SPAN
+  const slot = Math.max(0, Math.min(REPLY.length - 1, Math.floor(decoding)))
+  const local = decoding - slot
+  const active = decoding >= 0 && decoding < REPLY.length
+  const optionReveal = active ? clamp01(local / 0.4) : decoding >= REPLY.length ? 1 : 0
+  const optionFade = active ? clamp01((1 - local) / 0.3) : decoding >= REPLY.length ? (settled ? 1 : 0) : 0
+
+  const written = reply.filter((value) => value > 0.5).length
+  const caretX = written === 0 ? REPLY_X[0] : REPLY_X[written - 1] + REPLY[written - 1].text.length * REPLY_CHAR + 4
+  const caretOn = decoding >= -0.4 && decoding < REPLY.length + 0.4 && Math.floor(u * 90) % 2 === 0
+
+  let intake = 0
+  PROMPT.forEach((_, index) => {
+    const pose = exit[index]
+    if (pose.opacity > 0 && pose.y > BOX.y - 30) intake = Math.max(intake, 1 - (BOX.y + 4 - pose.y) / 34)
+  })
+
   return {
-    x: ORIGIN_X + spread,
-    y: startY + (endY - startY) * fall,
-    size: 12.5 - local * 1.5,
-    opacity: fadeIn * fadeOut,
+    bowl,
+    exit,
+    reply,
+    slot,
+    optionReveal,
+    optionFade,
+    caret: { x: settled ? REPLY_END : caretX, opacity: settled ? 0 : caretOn ? fade : 0 },
+    intake: Math.max(intake, active ? 0.55 : 0),
   }
 }
 
-const STATIC_CYCLES = [0.1, 0.24, 0.38, 0.49, 0.79, 0.91]
+const STILL = (() => {
+  const frame = frameAt(0.93, true)
+  const stillAt = [0.25, 0.55, 0.82, -1, -1, -1]
+  frame.bowl = stillAt.map((local, index) => bowlPose(index, WORD_START + index * WORD_GAP + local * BOWL_SPAN))
+  frame.slot = REPLY.length - 1
+  return frame
+})()
+
+function optionY(row: number) {
+  return round(REPLY_Y + 30 + row * OPTION_ROW)
+}
 
 export function GravityWell() {
+  const svgRef = useRef<SVGSVGElement>(null)
   const bowlRefs = useRef<(SVGTextElement | null)[]>([])
   const exitRefs = useRef<(SVGTextElement | null)[]>([])
-  const intakeRef = useRef<SVGLineElement | null>(null)
+  const replyRefs = useRef<(SVGTextElement | null)[]>([])
+  const optionTextRefs = useRef<(SVGTextElement | null)[]>([])
+  const optionBarRefs = useRef<(SVGRectElement | null)[]>([])
+  const optionGroupRef = useRef<SVGGElement>(null)
+  const caretRef = useRef<SVGRectElement>(null)
+  const intakeRef = useRef<SVGLineElement>(null)
+  const elapsed = useRef(0)
   const reduced = useReducedMotion()
+  const inView = useInView(svgRef)
 
   useEffect(() => {
     function applyPose(node: SVGTextElement | null, pose: Pose) {
@@ -186,55 +277,57 @@ export function GravityWell() {
       node.setAttribute("opacity", pose.opacity.toFixed(2))
     }
 
-    function render(cycles: number[]) {
-      let pulse = 0
-      cycles.forEach((cycle, index) => {
-        const spoke = WORDS[index].spoke
-        applyPose(bowlRefs.current[index], bowlPose(spoke, cycle))
-        applyPose(exitRefs.current[index], exitPose(spoke, cycle))
-        if (cycle >= 0.88 && cycle <= 1) {
-          const local = (cycle - 0.88) / 0.12
-          pulse = Math.max(pulse, Math.sin(local * Math.PI))
-        }
+    function render(frame: Frame) {
+      frame.bowl.forEach((pose, index) => applyPose(bowlRefs.current[index], pose))
+      frame.exit.forEach((pose, index) => applyPose(exitRefs.current[index], pose))
+      frame.reply.forEach((value, index) => replyRefs.current[index]?.setAttribute("opacity", value.toFixed(2)))
+
+      const token = REPLY[frame.slot]
+      optionGroupRef.current?.setAttribute("transform", `translate(${REPLY_X[frame.slot]} 0)`)
+      optionGroupRef.current?.setAttribute("opacity", (frame.optionReveal > 0 ? frame.optionFade : 0).toFixed(2))
+      token.options.forEach(([label, probability], row) => {
+        const text = optionTextRefs.current[row]
+        if (text && text.textContent !== label) text.textContent = label
+        optionBarRefs.current[row]?.setAttribute("width", (probability * OPTION_BAR * frame.optionReveal).toFixed(1))
       })
-      intakeRef.current?.setAttribute("opacity", (0.25 + pulse * 0.75).toFixed(2))
+
+      caretRef.current?.setAttribute("x", frame.caret.x.toFixed(1))
+      caretRef.current?.setAttribute("opacity", frame.caret.opacity.toFixed(2))
+      intakeRef.current?.setAttribute("opacity", (0.25 + frame.intake * 0.75).toFixed(2))
     }
 
     if (reduced) {
-      render(STATIC_CYCLES)
+      render(STILL)
       return
     }
+    if (!inView) return
 
     let frame = 0
-    const started = performance.now()
+    const started = performance.now() - elapsed.current
 
     function tick(now: number) {
-      const base = (now - started) / 8400
-      const cycles = WORDS.map((_, index) => (base + index / WORDS.length) % 1)
-      render(cycles)
+      elapsed.current = now - started
+      render(frameAt((elapsed.current % LOOP_MS) / LOOP_MS, false))
       frame = requestAnimationFrame(tick)
     }
 
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
-  }, [reduced])
+  }, [reduced, inView])
+
+  const lastOptions = REPLY[STILL.slot].options
 
   return (
-    <svg className="shape-banner" viewBox="0 0 800 880" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-      <g
-        fill="var(--well-fill)"
-        stroke="var(--well-stroke)"
-        strokeWidth="0.85"
-        strokeLinejoin="round"
-      >
+    <svg ref={svgRef} className="shape-banner" viewBox="0 0 800 920" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <g fill="var(--well-fill)" stroke="var(--well-stroke)" strokeWidth="0.85" strokeLinejoin="round">
         {BACK_QUADS.map((quad) => (
           <polygon key={quad.id} points={quad.points} />
         ))}
       </g>
 
       <g>
-        {WORDS.map((word, index) => {
-          const pose = bowlPose(word.spoke, STATIC_CYCLES[index])
+        {PROMPT.map((word, index) => {
+          const pose = STILL.bowl[index]
           return (
             <text
               key={`bowl-${word.text}`}
@@ -252,7 +345,7 @@ export function GravityWell() {
               paintOrder="stroke"
               fontSize={round(pose.size)}
               opacity={round(pose.opacity)}
-              style={{ fontFamily: "var(--font-mono), ui-monospace, monospace" }}
+              style={MONO}
             >
               {word.text}
             </text>
@@ -260,28 +353,14 @@ export function GravityWell() {
         })}
       </g>
 
-      <g
-        fill="var(--well-fill)"
-        stroke="var(--well-stroke)"
-        strokeWidth="0.85"
-        strokeLinejoin="round"
-      >
+      <g fill="var(--well-fill)" stroke="var(--well-stroke)" strokeWidth="0.85" strokeLinejoin="round">
         {FRONT_QUADS.map((quad) => (
           <polygon key={quad.id} points={quad.points} />
         ))}
       </g>
 
       <rect x={BOX.x + 6} y={BOX.y + 7} width={BOX.w} height={BOX.h} rx="14" fill="var(--well)" />
-      <rect
-        x={BOX.x}
-        y={BOX.y}
-        width={BOX.w}
-        height={BOX.h}
-        rx="14"
-        fill="var(--card)"
-        stroke="var(--well-stroke)"
-        strokeWidth="1.2"
-      />
+      <rect x={BOX.x} y={BOX.y} width={BOX.w} height={BOX.h} rx="14" fill="var(--card)" stroke="var(--well-stroke)" strokeWidth="1.2" />
       <line
         ref={intakeRef}
         x1={BOX.x + 48}
@@ -293,53 +372,97 @@ export function GravityWell() {
         strokeLinecap="round"
         opacity="0.6"
       />
-      <text
-        x={BOX.x + BOX.w / 2}
-        y={BOX.y + 30}
-        textAnchor="middle"
-        fill="var(--ink)"
-        fontSize="17"
-        style={{ fontFamily: "var(--font-mono), ui-monospace, monospace" }}
-      >
+      <text x={ORIGIN_X} y={BOX.y + 29} textAnchor="middle" fill="var(--ink)" fontSize="17" style={MONO}>
         LLM
       </text>
-      <text
-        x={BOX.x + BOX.w / 2}
-        y={BOX.y + 52}
-        textAnchor="middle"
-        fill="var(--burgundy-bright)"
-        fontSize="12.5"
-        style={{ fontFamily: "var(--font-mono), ui-monospace, monospace" }}
-      >
+      <text x={ORIGIN_X} y={BOX.y + 50} textAnchor="middle" fill="var(--burgundy-bright)" fontSize="12.5" style={MONO}>
         Qwen3-14B
       </text>
 
       <g>
-        {WORDS.map((word, index) => {
-          const pose = exitPose(word.spoke, STATIC_CYCLES[index])
-          return (
+        {PROMPT.map((word, index) => (
+          <text
+            key={`exit-${word.text}`}
+            ref={(node) => {
+              exitRefs.current[index] = node
+            }}
+            x={ORIGIN_X}
+            y={round(SPOUT_BOTTOM.y + 6)}
+            textAnchor="middle"
+            dominantBaseline="middle"
+            fill="var(--shape)"
+            stroke="var(--well-stage)"
+            strokeWidth="4"
+            strokeLinejoin="round"
+            paintOrder="stroke"
+            fontSize="13"
+            opacity="0"
+            style={MONO}
+          >
+            {word.text}
+          </text>
+        ))}
+      </g>
+
+      <g>
+        {REPLY.map((token, index) => (
+          <text
+            key={`reply-${token.text}`}
+            ref={(node) => {
+              replyRefs.current[index] = node
+            }}
+            x={REPLY_X[index]}
+            y={REPLY_Y}
+            fill="var(--ink)"
+            fontSize={REPLY_SIZE}
+            opacity={STILL.reply[index]}
+            style={MONO}
+          >
+            {token.text}
+          </text>
+        ))}
+        <rect
+          ref={caretRef}
+          x={REPLY_END}
+          y={REPLY_Y - REPLY_SIZE * 0.78}
+          width="3"
+          height={round(REPLY_SIZE * 0.95)}
+          fill="var(--shape)"
+          opacity="0"
+        />
+      </g>
+
+      <g ref={optionGroupRef} transform={`translate(${REPLY_X[STILL.slot]} 0)`} opacity="1">
+        <line x1="0" y1={REPLY_Y + 10} x2="0" y2={optionY(2) + 4} stroke="var(--well-stroke)" strokeOpacity="0.5" />
+        {lastOptions.map(([label, probability], row) => (
+          <g key={row}>
             <text
-              key={`exit-${word.text}`}
               ref={(node) => {
-                exitRefs.current[index] = node
+                optionTextRefs.current[row] = node
               }}
-              x={round(pose.x)}
-              y={round(pose.y)}
-              textAnchor="middle"
-              dominantBaseline="middle"
-              fill="var(--shape)"
-              stroke="var(--well-stage)"
-              strokeWidth="4"
-              strokeLinejoin="round"
-              paintOrder="stroke"
-              fontSize={round(pose.size)}
-              opacity={round(pose.opacity)}
-              style={{ fontFamily: "var(--font-mono), ui-monospace, monospace" }}
+              x="10"
+              y={optionY(row)}
+              fill={row === 0 ? "var(--shape)" : "var(--muted)"}
+              fontSize={OPTION_SIZE}
+              style={MONO}
             >
-              {word.text}
+              {label}
             </text>
-          )
-        })}
+            <rect x="112" y={optionY(row) - 10} width={OPTION_BAR} height="8" rx="4" fill="var(--well-stroke)" opacity="0.18" />
+            <rect
+              ref={(node) => {
+                optionBarRefs.current[row] = node
+              }}
+              x="112"
+              y={optionY(row) - 10}
+              width={round(probability * OPTION_BAR)}
+              height="8"
+              rx="4"
+              fill={row === 0 ? "var(--shape)" : "var(--muted)"}
+              opacity={row === 0 ? 1 : 0.6}
+            />
+          </g>
+        ))}
       </g>
     </svg>
   )
