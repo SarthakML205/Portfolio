@@ -1,7 +1,9 @@
 import Link from "next/link"
+import { CardMotion } from "@/components/CardMotion"
 
 export function WorkCard({
   index,
+  slug,
   kicker,
   title,
   body,
@@ -9,6 +11,7 @@ export function WorkCard({
   href,
 }: {
   index: number
+  slug: string
   kicker: string
   title: string
   body: string
@@ -17,6 +20,7 @@ export function WorkCard({
 }) {
   return (
     <article className="flex w-[min(84vw,360px)] shrink-0 snap-start flex-col rounded-2xl border border-line bg-card p-5">
+      <CardMotion slug={slug} />
       <p className="font-mono text-[11px] tracking-[0.16em] text-burgundy-bright uppercase">
         {String(index).padStart(2, "0")} / {kicker}
       </p>

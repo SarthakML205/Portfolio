@@ -1,6 +1,8 @@
 "use client"
 
-import { useRef, type ReactNode } from "react"
+import { useEffect, useRef, type ReactNode } from "react"
+import { playCardMotion } from "@/components/cardMotionEngine"
+import { useReducedMotion } from "@/components/useReducedMotion"
 
 export function CardRail({
   label,
@@ -14,6 +16,70 @@ export function CardRail({
   children: ReactNode
 }) {
   const scroller = useRef<HTMLDivElement>(null)
+  const reduced = useReducedMotion()
+
+  useEffect(() => {
+    const node = scroller.current
+    if (!node || reduced) return
+    const motions = Array.from(node.querySelectorAll<HTMLElement>("[data-motion]"))
+    if (motions.length === 0) return
+
+    const visible = new Set<HTMLElement>()
+    let hovered: HTMLElement | null = null
+    let active: HTMLElement | null = null
+    let stop: (() => void) | null = null
+
+    function choose() {
+      const next = hovered ?? motions.find((motion) => visible.has(motion)) ?? null
+      if (next === active) return
+      stop?.()
+      stop = null
+      active?.setAttribute("data-live", "false")
+      active = next
+      if (active) {
+        active.setAttribute("data-live", "true")
+        stop = playCardMotion(active)
+      }
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const motion = entry.target as HTMLElement
+          if (entry.intersectionRatio >= 0.6) visible.add(motion)
+          else visible.delete(motion)
+        }
+        choose()
+      },
+      { threshold: [0, 0.6, 1] },
+    )
+
+    const cleanups = motions.map((motion) => {
+      observer.observe(motion)
+      const card = motion.closest("article") ?? motion
+      const enter = () => {
+        hovered = motion
+        choose()
+      }
+      const leave = () => {
+        if (hovered === motion) hovered = null
+        choose()
+      }
+      card.addEventListener("pointerenter", enter)
+      card.addEventListener("pointerleave", leave)
+      return () => {
+        card.removeEventListener("pointerenter", enter)
+        card.removeEventListener("pointerleave", leave)
+      }
+    })
+
+    return () => {
+      observer.disconnect()
+      cleanups.forEach((cleanup) => cleanup())
+      stop?.()
+      active?.setAttribute("data-live", "false")
+    }
+  }, [reduced])
 
   function move(direction: number) {
     const node = scroller.current

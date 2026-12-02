@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { IBM_Plex_Mono, Source_Sans_3 } from "next/font/google"
+import { IBM_Plex_Mono, Noto_Sans_Devanagari, Source_Sans_3 } from "next/font/google"
 import Script from "next/script"
 import { Dock } from "@/components/Dock"
 import { PageTransition } from "@/components/PageTransition"
@@ -17,6 +17,14 @@ const plexMono = IBM_Plex_Mono({
   weight: ["400", "500"],
   variable: "--font-plex-mono",
   display: "swap",
+})
+
+const devanagari = Noto_Sans_Devanagari({
+  subsets: ["devanagari"],
+  weight: ["400"],
+  variable: "--font-deva",
+  display: "swap",
+  preload: false,
 })
 
 export function generateMetadata(): Metadata {
@@ -40,7 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   const profile = getProfile()
 
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning className={`${sourceSans.variable} ${plexMono.variable} h-full antialiased`}>
+    <html lang="en" data-theme="dark" suppressHydrationWarning className={`${sourceSans.variable} ${plexMono.variable} ${devanagari.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-page font-sans text-ink">
         <Script id="theme-init" strategy="beforeInteractive">
           {`(function(){try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}})();`}

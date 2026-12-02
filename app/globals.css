@@ -164,6 +164,28 @@ body {
   height: 100%;
 }
 
+.cm {
+  margin-bottom: 1rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: var(--well-stage);
+}
+
+.cm svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cm text {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+.cm .cm-deva {
+  font-family: var(--font-deva), "Nirmala UI", "Kohinoor Devanagari", sans-serif;
+}
+
 .rail {
   display: flex;
   gap: 1rem;
